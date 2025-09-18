@@ -1,0 +1,10 @@
+images/
+.vscode/
+*.aux
+*.bbl
+*.blg
+*.lof
+*.log
+*.lot
+*.out
+*.toc

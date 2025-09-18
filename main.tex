@@ -1,0 +1,194 @@
+\documentclass[12pt]{report} % or use 'book' or a custom thesis class
+
+% ---------- PACKAGES ----------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{geometry}        % Adjust margins
+\geometry{a4paper, margin=1in}
+\usepackage{graphicx}        % For figures
+\usepackage{amsmath, amssymb} % For math
+\usepackage{hyperref}        % Clickable links
+\usepackage{setspace}        % Line spacing
+\usepackage{tocloft}         % Customize ToC if needed
+\usepackage{indentfirst}
+\usepackage{subcaption} 
+\usepackage{booktabs}
+\usepackage{float} 
+\usepackage{gensymb}
+\usepackage{titlesec}
+\usepackage{placeins}
+\usepackage{subfiles}
+
+\graphicspath{{images/figures/}}
+
+% ---------- METADATA ----------
+\title{Your Thesis Title}
+\author{Your Name}
+\date{\today}
+\titleformat{\section} % which level to format
+  [block]              % shape: block, hang, runin, etc.
+  {\normalfont\LARGE\bfseries} % format: huge + bold
+  {\thesection}        % label
+  {1em}                % spacing between label and title
+  {}                   % code before title
+
+% optional: adjust spacing
+\titlespacing*{\section}
+  {0pt}  % left margin
+  {3ex plus 1ex minus .2ex}  % space before
+  {2ex}  % space after
+
+% ---------- DOCUMENT ----------
+\begin{document}
+\newcommand{\drosophila}{\textit{Drosophila}}
+\input{variables}
+\doublespacing
+\pagenumbering{roman} % Lowercase roman numerals for front matter
+
+% ---------- TITLE PAGE ----------
+\begin{titlepage}
+  \centering
+  \vspace*{2cm}
+  {\Huge \bfseries \drosophila\ Brain Registration Pipeline \par}
+  \vspace{2cm}
+  {\Large \textbf{Author}\par}
+  {\large
+    Gabriela Gloria Djuhadi\\
+    \vspace{1cm}
+    Bioinformatics Master’s Thesis\\
+    Department of Mathematics and Computer Science\\
+    Freie Universität Berlin\\
+  }
+
+  \vfill
+  {\Large \textbf{Supervisors} \par}
+  {\large
+    Dr. Gerit A. Linneweber\\
+
+    Dr. Daniel Baum\\
+    \vspace{2cm}
+
+    \submitdate\\
+  }
+
+  \vspace{2cm}
+\end{titlepage}
+
+% ---------- DECLARATION ----------
+\chapter*{Declaration}
+\addcontentsline{toc}{chapter}{Declaration}
+I, Gabriela Gloria Djuhadi, hereby declare that this thesis titled "\drosophila\ Brain Registration Pipeline" is my own independent work. All Information and resources that are used have been cited and external aids in the project have been respectively acknowledged.
+
+\vspace{1cm}
+
+\noindent This work has never been submitted nor published elsewhere.
+
+\vfill
+
+\begin{flushright}
+  Berlin, \submitdate
+
+  \vspace{3cm}
+  \rule{5cm}{0.4pt}\\  % Signature line: 5 cm wide, 0.4 pt thick
+  \textit{Signature}
+  \vspace{3cm}
+\end{flushright}
+
+% ---------- ACKNOWLEDGMENTS ----------
+\chapter*{Acknowledgments}
+\addcontentsline{toc}{chapter}{Acknowledgments}
+I would like to thank...
+
+Special acknowledgements to Blaz Brence from Zuse Institut Berlin for his help in training the nnUNet model used for the project
+Sandor ... from ... for assistance with CMTK registration
+and Thomas Mat... for the continuous supervision for the duration of the project.
+
+% ---------- ABSTRACT ----------
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+% TODO: this still refers to mercatorum, remove part
+% TODO: update the data once we get the results
+This thesis explores the possibility of creating an automated pipeline that segments a stack of unlabelled \drosophila\ brain images through preliminary segmentation using a neural network model followed by registration. It generates a file containing the volumes for each region and sample, as well as some preliminary analysis, another file for centroids, a folder of transform files for every sample, which could later be used to obtain the registration metric, and the segmented images, which could be inspected visually to examine the quality of the registration.
+
+The goal of the pipeline is to generate a segmentation that, most importantly, generates a consistent output (i.e. the same error rate), and then the said error rate should be minimized. Therefore, the evaluation was performed first by examining the registration metric of each sample, then by calculating the dice coefficient to compare the resulting segmentation to a manually segmented image of the same sample.
+
+This pipeline was developed mainly to analyze the \textit{Drosophila mercatorum} brain, is applicable for \textit{Drosophila melanogaster} as well. The resulting average Normalized Cross-Correlation values are ... and  ... respectively, and the Dice values are .... and .... . Our preliminary applications show that the asymmetry is {bigger/smaller} for \textbf{melanogaster} males compared to females, and is {bigger/smaller} for \textit{mercatorum} males compared to females. The average brain of \textit{melanogaster} sizes are also {bigger/smaller} than mercatorum, which is {intuitive/interesting} considering their {some\%} difference in body size.
+
+% ---------- TABLE OF CONTENTS ----------
+\tableofcontents
+\newpage
+\listoffigures % optional
+\listoftables  % optional
+\newpage
+
+
+\pagenumbering{arabic} % Start main content with Arabic numerals
+
+% Set chapter numbering to Roman numerals and section numbering to Arabic
+\renewcommand{\thechapter}{\Roman{chapter}}
+\renewcommand{\thesection}{\arabic{section}}
+
+% Reset counters
+\setcounter{chapter}{0}
+
+% ---------- CHAPTER 1: INTRODUCTION ----------
+\section{Introduction}
+\addcontentsline{toc}{chapter}{Introduction}
+\vspace{1cm}
+{\Large This chapter provides an overview of the foundational concepts and previous work in this area. It discusses the specific motivation behind the development of this project and establishes the context, scope, and the concrete goals that need to be accomplished in the project. It also lists the words that may be unfamiliar to the reader and provides brief definitions for them.}
+% \input{intro}
+
+\include{sections/intro}
+
+% ---------- CHAPTER 3: METHODOLOGY ----------
+\section{Data and Development System}
+\addcontentsline{toc}{chapter}{Data and Development System}
+% \vfill
+\vspace{1cm}
+{\Large This chapter describes the data and tools utilized in the project. It includes an overview of the experimental samples, including their distinct genetic backgrounds and sex, their acquisition methods, as well as their distinct features. Additionally, it provides details about the development environment and system setup in which the project was implemented, providing context for reproducibility and technical considerations. The software tools used in the project are listed along with the rationale behind their selection and how each was applied within the workflow.}
+% TODO: say that we're also choosing a cohort, and will elaborate on whym as well as initial inspection of the cohort, especially in relation to the results after 
+\include{sections/methods}
+
+% ---------- CHAPTER 3a: Pipeline Structure ----------
+\section{Pipeline Structure}
+\addcontentsline{toc}{chapter}{Pipeline Structure}
+% \vfill
+\vspace{1cm}
+
+% TODO: check this later and merge, maybe put the input thing into the intro
+% \section{Pipeline Structure}
+% This section elaborates the details of each component in the pipeline, with special attention on the preprocessing; the reasoning behind the construction will be expanded in the results. This pipeline will need 3 inputs: the path to the LIF file, the path to the folder where the appropriate reference files are stored, and the folder for all the outputs. Since the reference files were also downsampled and padded as described below, the path to the reference folder has a default value that points to the reference files used throughout the development.
+
+{\Large This chapter details the architecture of the final pipeline, comprising the building blocks and the parameters that are in place. It discusses the role of each component within the pipeline, how they work, and the flow of data between successive stages. Considerations behind the final structure and parameters are tied closely to the features of the sample and the results of each step, and are thus expanded in the following sections.}
+
+\include{sections/pipeline_struct}
+% ---------- CHAPTER 4: RESULTS ----------
+\section{Results and Discussion}
+\addcontentsline{toc}{chapter}{Results}
+\vspace{1cm}
+% TODO: might want to adjust this later
+{\Large This chapter presents the results and, where applicable, performance evaluation for each key step of the pipeline. They are shown in sequence, immediately followed by discussion to interpret and contextualize the findings, given that the parameters used are heavily dependent on these results. The chapter thus elaborates on the considerations behind the final pipeline structure and parameter choices, providing insight into the rationale for design decisions.}
+
+
+% ---------- CHAPTER 5: CONCLUSION ----------
+\section{Conclusion and Future Work}
+\addcontentsline{toc}{chapter}{Conclusion}
+\vspace{1cm}
+{\Large This chapter summarizes the key findings of the project and discusses their implications. It reflects on the effectiveness of the pipeline and the impact of the design choices on overall performance. The chapter also outlines potential directions for future work, including strategies to incorporate other tools or pursue alternative approaches to enhance overall results. }
+
+\section{Summary of Contributions}
+\section{Future Work}
+
+% ---------- REFERENCES ----------
+\addcontentsline{toc}{chapter}{References}
+\bibliographystyle{plain} % or use other styles like alpha, unsrt, abbrv
+\bibliography{biblio}
+
+% ---------- APPENDICES ----------
+\appendix
+\chapter*{Appendix B: Additional Data}
+\addcontentsline{toc}{chapter}{Appendix B: Additional Data}
+Add raw data, code snippets, etc.
+
+\end{document}

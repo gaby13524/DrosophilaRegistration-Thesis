@@ -1,0 +1,263 @@
+\subsection{Preprocessing}
+This stage serves as the entry point of the pipeline. It takes a single LIF file, extracts the images, performs preprocessing and segmentation, creates the necessary folder structure for the results, and stores the segmented CB and OL images for each individual as separate files, with the OL images separated into left and right. While registration is the primary driver of accurate brain image segmentation, preprocessing is arguably the most critical step of the pipeline. This is because any differences between images within the same stack must first be normalized to ensure that the subsequent registration produces consistent and reliable results.
+
+\subsubsection{General}
+The images are extracted from the LIF file using the Liffile library. A single LIF can contain multiple images, each with its own metadata. The images are read as NumPy arrays and converted into the sitkImage format. For each sample, the following information is collected: image name, voxel spacing, and voxel dimensions. Note that either the voxel spacing or the voxel size in z-dimension may differ between images within the same LIF, depending on the scan settings. The following preprocessing pipeline is then applied to all images.
+
+First, image intensities are rescaled to the range of 0–1, which is required for the subsequent steps. This normalization does not alter the histogram shape, but it is recommended that images have at least 8-bit depth, since lower bit depths reduce visible detail.
+
+To address the scattered bright speckle noise in the background, median filtering with kernel size of 3×3×2 was applied as it is known to be suitable for salt-and-pepper-like noise and while preserving edges \cite{medianBlur}. Contrast is then enhanced to keep the prominence of primary features, which was done with a method called Contrast Limited Adaptive Histogram Equalizer (CLAHE) using Scikit-image. CLAHE works by dividing the histogram into tiles and applying the histogram equalization for each tile, which is set to 60×60×60 voxels here, instead of globally, which helps to improve the detail visibility in both dark and bright areas. To prevent over-amplification in uniform areas, the contrast limit is applied by clipping the histogram at a predefined value, which in this case is 0.1, before redistributing the pixel intensities. It helps with regions with low local contrast \cite{Kumar2019CLAHE}, which is particularly useful in increasing the visibility of details inside the CB.
+
+SITK and ANTs offer readily usable implementations of N4 bias field correction algorithm. It is a powerful method to correct bias in an image and is well known to improve registration \cite{Lowekamp2013SimpleITK}. During the trials, however, this step took a significant amount of time that it was deemed unsuitable to be a part of the pipeline. It can be reintegrated with greater computational power.
+
+For faster processing, the images are then downsampled and resampled so that the voxel size, spacing, and physical dimensions match that of the reference image. The image size is set to 512 × 512 × 178 voxels, which with the voxel size of 0.62208 µm in each axis, corresponds to a physical size of 318.62 × 318.62 × 110.74 µm. To account for potential diagonal orientations requiring rotation, a downsampling factor of \(2 \sqrt{2}\) is applied. The resampled images are centered within the defined space, with surrounding voxels filled with zeros. The reference images were resized in a similar way prior and are then provided to the pipeline. All samples and the reference images should occupy the same physical coordinates.
+
+At this stage, images are assumed to have similar intensity profiles, with noise removed and both the sample and reference brains fully preserved. Finally, histogram matching is performed between each sample and the 2010 reference since it was found to work very well with the final warp registration.
+
+
+\subsubsection{Pre-alignment}
+Pre-alignment is performed through a two-step rigid registration in SimpleITK (SITK). The first step aligns the centers of mass of the sample and reference images. Because principal axis alignment is not available, several rotational transforms are applied, and the one producing the lowest similarity metric is selected.
+
+It is important to note that in SITK, all similarity metrics used in registration are minimized. Therefore, for metrics where the optimum is a maximum, such as the Mattes mutual information metric used here, the values are internally negated.
+
+The checkpoints were defined to guard against the cases where the samples are either flipped in the z-direction or in the y direction with respect to the reference, given that the main axis of the reference is aligned to the global x-axis, and the secondary to the global y. The checkpoints are defined using the \textit{numberOfSteps} and \textit{optimizerScales} parameters in SimpleITK. These parameters determine a grid of rotation values that the optimizer explores, computed as:
+\begin{align}
+    \theta_i & = \theta_0 + s_i \cdot k                                                \\
+    \text{where} \quad
+    k        & \in \{-n_i, -(n_i - 1), \ldots, 0, \ldots, n_i\} \nonumber              \\
+    \theta_i & \text{ is the candidate value for the } i\text{-th parameter} \nonumber \\
+    \theta_0 & \text{ is the initial value (center of the search)} \nonumber           \\
+    s_i      & \text{ is the optimizer scale (step size)} \nonumber                    \\
+    n_i      & \text{ is the number of steps for the } i\text{-th parameter} \nonumber
+\end{align}
+
+Checks are performed every 180\degree with one step around the Y-axis and every 45\degree with four steps around the Z-axis, resulting in the following sets of checkpoints:
+
+\[
+    \begin{aligned}
+        \text{Y-axis rotations:} \quad & \left[-\pi,\, 0,\, \pi \right]                                                                                                            \\
+        \text{Z-axis rotations:} \quad & \left[-\pi,\, -\frac{3\pi}{4},\, -\frac{\pi}{2},\, -\frac{\pi}{4},\, 0,\, \frac{\pi}{4},\, \frac{\pi}{2},\, \frac{3\pi}{4},\, \pi \right]
+    \end{aligned}
+\]
+\\
+which results in a total of 27 combinations. For each combination, Mattes mutual information is computed using 10 histogram bins and a regular sampling rate of 1\%.
+
+The transform that produces the best alignment would then serve as the initial alignment for a normal rigid registration. This rigid step would use the gradient descent optimizer with a gradient step of 0.25, 500 iterations, a convergence minimum value of 1e-6, and a convergence window size of 10. The metric used is Mattes mutual information with 30 bins and regular sampling rate of 10\%. This step uses the multilevel approach of two resolution levels with shrink factors of [4, 2] and Gaussian smoothing sigmas of [2, 1] in physical units. Here the transformation is restricted to translations and rotation only around the z-axis. Moreover, translations along the x-axis are strongly penalized by scaling its parameter space contribution with a factor of 50, meaning that it updates 50 times slower than other parameters, while the other degrees of freedom retain standard weights and scaling, which are just one.
+
+The resulting images were further adjusted to be compatible with the trained nnUNet model used before it was saved in a separate folder. This will be elaborated below in the \textbf{Integration and Usage} section.
+
+\subsection{Initial Segmentation of Optic Lobe and Central Brain}
+The segmentation part of this project uses nnUNet, which conveniently works without much user configuration. The samples used for inference must simply match the “data fingerprint” of the training dataset, which is the critical metadata that is common for all the images in the training dataset. It defines the format, voxel size, and voxel spacing, that the images need to have. Additionally, the images should ideally contain the same object of similar geometry and orientations as the training data. Generally, the files have to be named as such \texttt{\{fileName\}\_\{XXXX\}.\{fileExtension\}}, where the fileName and fileExtension intuitively correspond to the file name and extension, while \texttt{XXXX} should be the channel/modality identifier as was used for the training and described in the dataset.json in the training data folder.
+
+Images in TIFF do not inherently contain information on the voxel spacing, and thus each file requires an identically named JavaScript Object Notation (JSON) file supplying this information. This adds an extra step to the workflow that could be avoided by saving the images in NRRD format, as was decided for this project. It is important to note that nnUNet processes whole images at once during pre- and postprocessing, which may need resizing depending on the RAM.
+
+For each operation, nnUNet needs to know where the raw data, preprocessed data, and trained model are stored. In this project, these paths are configured using temporary environment variables on Windows. As these variables only persist for the duration of the session, a setup script is executed at the start of each session to ensure the environment is correctly configured before running any nnUNet commands.
+
+
+\subsubsection{Model Training}
+Following the instructions on their website, the model training in nnUNet was relatively straight forward. For the training dataset, a subset of representative images was selected from the samples and segmented by hand. These were placed into a defined folder structure conforming to the convention placed by nnUNet. The resulting segmentation was then used as a mask to produce different images containing only the OL or CB.
+
+In this case, five images were taken from \textit{D. melanogaster} sample 1 and another five from \textit{D. mercatorum} sample 1. These images were selected based on the presence of distinct features upon visual inspection. These were then segmented manually using Amira, with labels assigned as follows: background = 0, CB = 1, and OLs = 2.
+
+% TODO: maybe continue here and maybe talk about the GPU
+The segmented dataset for training has to be placed in the \texttt{nnUNet\_raw} folder. The name of the dataset folder itself has to follow this pattern: \texttt{Dataset\{datasetID\}\_\\\{datasetName\}}.
+
+The 2D configuration in nnUNet was chosen so that the segmentation was performed slice-wise, allowing the prediction to consider entire slices. nnUNet can configure this automatically, selecting the slicing dimension based on the axis with the largest voxel spacing. Since the images were resampled to be isotropic, just for this purpose, the voxel spacing in Z direction was simply changed in the metadata. No resampling was done in this segmentation step.
+
+This was initially run on the same device the project is mainly developed on, but since it had taken four days to finish one-third of the default epochs for the training, this was consequently done on a ZIB cluster, courtesy of Blaz Brence. The trained model weights were then transferred to the development system for further use.
+
+\subsubsection{Integration and Usage }
+Because the model was trained on a different system, nnUNet’s \texttt{plan\_and\_preprocess} command was executed on the training dataset with the corresponding ID. This ensured that the correct data fingerprint was available for inference. This is the only additional step needed to use acquired model weights.
+
+With a trained model at hand, prediction using nnUNet is only a matter of supplying the folder that contains the images to be segmented. The prediction command needs to be run once for all the images in a folder, nnUNet automatically scans the image files in the folder and checks if it fits the prediction case. If it finds images that are compatible, it will generate the appropriate JSON files with information about the that set of data, the model configuration and the prediction procedure, as well as the segmentation in \texttt{nnUNet\_outputs folder}.
+
+To ensure compatibility with the training setup, the voxel spacing in the Z direction was set to 1 in the metadata of each input image, without resampling the underlying data. These images were then saved in a separate folder following nnUNet’s naming convention: \texttt{\{fileName\}\_000.nrrd\}}.
+
+\subsubsection{Segmentation Cleaning}
+The segmentation would appear in the output folder, containing the same integer labels as was used in the training data. This may contain noise from false predictions, and since the segmentation is done per slice, it was observed that a structure may be due to empty slices in-between. To overcome this, the segmentation image was loaded as a SITK image, and binary morphological closing operation with a ball kernel of radius 3 was applied on each label separately. Given the fuzzy nature of the object boundaries and that nnUNet produces a very tight mask around the object, slightly enlarging the mask by a few voxels will likely capture more of the object boundary itself and rarely a very small portion of adjacent tissue. This may also introduce overlap between neighboring labels, but this was not considered problematic because each label image is a mask that will be individually used to extract the ROI from a sample. The main drawback of this approach is that the segmentation noise that are close enough to the main structure may be merged into the structure, adding structures that are vastly different from the ROI; this limitation is acknowledged and addressed in the Discussion.
+
+As for cleaning, SITK provides a connected component algorithm that assigns unique labels to each disconnected object in a binary mask. These objects are then sorted by size, with the largest component is retained as the CB mask and two largest components for the OLs. All the other components are treated as noise and discarded. Owing to the pre-alignment, the left and right OL would already occupy the appropriate halves of the image. They are separated into respective OL masks (OLL for the left and OLR for the right one) based on their centroid position along the x-axis. These would already masks share the same orientation as the inferred images and can thus simply be applied to generate separate CB and OL images. The extracted ROI images are saved in a dedicated folder, with their voxel spacing in the Z direction reset to 0.6220882 and are now ready for registration.
+
+\subsection{Registration}
+% This should mosly be in present tense since it's the pipeline/tool description
+Following the preprocessing and segmentation steps, the central brain (CB) and optic lobes (OL) are registered separately. CB registration is performed solely using ANTs, while OL registration explored the use of both ANTs and CMTK. The general registration pipeline for the CB is initialized by a center-of-mass alignment, followed by an affine registration step and then by a nonlinear warp. The pipeline for OL registration is similar, with the addition of a rigid step preceeding the affine stage; this is then implemented using the two frameworks separately. All the preceeding streps before warp uses the normalized mutual information metric (NMI), while the warp uses normalized cross correlation (NCC).
+
+The registration parameters for the non-linear step were optimized through an iterative grid search process for both CB and OL, and in each framework (ANTs and CMTK) for the latter case. This results in three different exhaustive parameter search cases: CB with ANTs, OL with ANTs, and OL with CMTK. The parameter sets that produced the a balance between robustness and accuracy were then selected as the default parameters for the respective registration tasks.
+
+\subsubsection{Central Brain}
+As mentioned above, the central brain (CB) samples were registered to a common template in two steps: affine and warp. The affine stage was not explored and kept constant throughout the experiments because it quickly yields satisfactory results across all samples with minor adjustments to the default parameters. In contrast, nonlinear warp parameters required further fine-tuning via grid search as the final segmentation accuracy relies heavily on this step.
+
+This exhaustive parameter searches were performed on selected reference samples in order to identify robust warp configurations. The grid included multiple multi-resolution pyramid settings and variations of SyN algorithm's hyperparameters:
+\begin{itemize}
+    \item Multi-resolution configurations:
+          \begin{itemize}
+              \item \([1000, 1000, 500]\) iterations with shrink factors \([8, 3, 1]\) and smoothing sigmas \([1, 0.5, 0]\);
+              \item \([500, 500, 10]\) iterations with shrink factors \([4, 2, 1]\) and smoothing sigmas \([2, 1, 0]\);
+              \item \([700, 700, 700, 10]\) iterations with shrink factors \([8, 4, 2, 1]\) and smoothing sigmas \([3, 2, 1, 0]\);
+          \end{itemize}
+    \item \texttt{syn\_sampling} \(\in \{2, 3, 4\}\) (CC radius).
+    \item \texttt{syn\_gradient\_step} \(\in \{0.1, 0.15, 0.2\}\).
+    \item \texttt{flow\_sigma} \(\in \{4, 6, 8, 10\}\).
+    \item \texttt{total\_sigma} \(\in \{0, 0.5\}\).
+\end{itemize}
+
+The first sample (CS\_F01) was initially used for parameter search, resulting in an initial warp configuration (Param A). This parameter set generally performed well except for sample CS\_F05, where the label result starkly diverged from the biologically plausible segmentation. A subsequent grid search on CS\_F05 produced a more robust configuration (Param B), which was adopted as the default for all central brain registrations. The affine parameters, which were fixed across all samples, and the two warp configurations are summarized in Table~\ref{tab:cb_reg_params}.
+
+\begin{table}[H]
+    \centering
+    \small
+    \caption{Registration parameter sets for central brain alignment at different stages. Affine parameters were fixed across all samples, while nonlinear warp parameters (Param A and Param B) were derived from grid searches on CS\_F01 and CS\_F05, respectively. }
+    \label{tab:cb_reg_params}
+    \makebox[\textwidth][c]{%
+        \begin{tabular}{@{}p{4cm}p{3.5cm}p{3.5cm}p{3.5cm}@{}}
+            \toprule
+            \textbf{Parameter}  & \textbf{Affine}   & \textbf{Warp (Param A)} & \textbf{Warp (Param B)} \\
+            \midrule
+            Type of transform   & Affine            & SyNOnly                 & SyNOnly                 \\
+            Metric              & MI (weight = 1)   & CC                      & CC                      \\
+            Radius/bins         & 32                & --                      & --                      \\
+            Sampling strategy   & Regular (20\%)    & --                      & --                      \\
+            SyN sampling radius & --                & 2                       & 2                       \\
+            SyN gradient step   & --                & 0.15                    & 0.2                     \\
+            Flow sigma          & --                & 6                       & 10                      \\
+            Total sigma         & --                & 0.5                     & 0                       \\
+            Shrink factors      & [8, 4, 2, 1]      & [4, 2, 1]               & [4, 2, 1]               \\
+            Smoothing sigmas    & [3, 2, 1, 0] (mm) & [8, 3, 1]               & [1, 0.5, 0]             \\
+            Iterations          & [1000, 1000, 500] & [1000, 1000, 500]       & [500, 500, 10]          \\
+            \bottomrule
+        \end{tabular}
+    }
+    \textit{Note: ANTs internally normalizes the metric values, although it is not specified that way.}
+\end{table}
+
+In practice, the choice of gradient step size had little effect on registration quality. A value of \texttt{syn\_gradient\_step = 0.2} was preferred, as it generally resulted in faster convergence. Such is also the case for the multi-resolution configurations as long as the number of stages remain the same, although this observation may be biased because the last stage of each test case was always unshrunk with 0 smoothing. Note that iterations here defines the maximum number of iterations for each stage, where the registration would stop if it does not converge before this. This number is typically not reached, and such large values are only meaningful if the registration is not converging. Although Param B specified fewer stages, the increase in flow regularization (\texttt{flow\_sigma = 10}) slowed the optimization, yielding runtimes similar to those of Param A. Despite this, Param B consistently produced better registrations across samples and was therefore used as the standard configuration in the central brain registration pipeline.
+
+
+\subsubsection{Optic Lobes}
+The registration for the optic lobes (OL) was performed separately from the central brain (CB) and from each other due to their distinct morphology and variation in their general position with respect to each other. Unlike the central brain, an additional rigid registration step was introduced immediately after separation of the OL from the rest of the brain before the affine and elastic transformations. This rigid step was stacked with the subsequent affine transformation for both ANTs and CMTK: in ANTs, it was implemented using \texttt{antsRegistrationSyN[a]}, while in CMTK, two degrees-of-freedom options (\texttt{--dofs 6 --dofs 12}) were specified in a single registration command. An example CMTK command for the initial affine registration is shown below:
+
+\begin{verbatim}
+cmtk registration \
+    --initial initial_affine_list.xform \
+    --coarsest 4 --nmi --dofs 6 --dofs 12 \
+    --exploration 32 --accuracy 0.5 \
+    -v --omit-original-data \
+    -o refined_affine_xform.xform \
+    reference_image.nrrd \
+    sample_image.nrrd
+\end{verbatim}
+
+Exhaustive parameter grids were explored separately for ANTs and CMTK, all optimized for sample CS\_F01, particularly the OLL. For ANTs, two grids were explored: an initial grid and an extended grid that builds on the observed trend of the previous one, while allowing a broader range of specific parameters. These grids include variations in multi-resolution pyramids, SyN sampling, gradient step, and flow sigma.
+
+The initial parameter grids in ANTS optimization were as follows:
+\textbf{First run:}
+\begin{itemize}
+    \item Multi-resolution configurations:
+          \begin{itemize}
+              \item \([500, 500, 10]\) iterations with shrink factors \([4, 2, 1]\) and smoothing sigmas \([2, 1, 0]\);
+              \item \([700, 700, 700, 10]\) iterations with shrink factors \([8, 4, 2, 1]\) and smoothing sigmas \([3, 2, 1, 0]\);
+          \end{itemize}
+    \item \texttt{syn\_sampling} \(\in \{2, 3, 4\}\) (CC radius)
+    \item \texttt{syn\_gradient\_step} \(\in \{0.2, 0.25, 0.3\}\)
+    \item \texttt{flow\_sigma} \(\in \{6, 8, 10\}\)
+\end{itemize}
+
+The results of this initial grid showed better improvements with 4 stages of multi-resolution, larger flow sigma, and somewhat larger SyN sampling, with 3 and 4 being comparable at times. This led to the exploration of even larger values for the flow sigma and SyN sampling, while remaining with one multi-resolution configuration. The extended grid thus became:
+
+\textbf{Second (extended) run:}
+\begin{itemize}
+    \item Multi-resolution configuration:
+          \begin{itemize}
+              \item \([700, 700, 700, 10]\) iterations with shrink factors \([8, 4, 2, 1]\) and smoothing sigmas \([3, 2, 1, 0]\);
+          \end{itemize}
+    \item \texttt{syn\_sampling} \(\in \{3, 4, 5\}\) (CC radius)
+    \item \texttt{syn\_gradient\_step} \(\in \{0.1, 0.15, 0.2\}\)
+    \item \texttt{flow\_sigma} \(\in \{12, 15, 18\}\)
+\end{itemize}
+
+Among others, the two configurations: Param A and Param B produced the best results. This is not to say that the results are biologically accurate, since all of the segmentations generated for the OLL of CS\_05 retain a noticeable mistake. The two parameter sets produced similar results, with Param A achieving slightly better alignment but at the cost of significantly longer computation time. Given the marginal improvement, Param B was chosen as the default for OL registration to balance accuracy and efficiency. While Param A offers a slight edge in performance, the increased computational demand does not justify its use over Param B.
+% TODO: put in disc MAYBE that one takes ~20 mins the other takes >40 mins 
+\begin{table}[H]
+    \centering
+    \small
+    \caption{Final ANTs parameters used for optic lobe registration. Both the default (higher quality) and optional (faster) configurations are shown.}
+    \label{tab:ants_ol_params}
+    \makebox[\textwidth][c]{%
+        \begin{tabular}{@{}p{5cm}p{5cm}p{5cm}@{}}
+            \toprule
+            \textbf{Parameter}             & \textbf{Param A (unused)}    & \textbf{Param B}             \\
+            \midrule
+            Multi-resolution configuration & Iterations: [700,700,700,10] & Iterations: [700,700,700,10] \\
+                                           & Shrink factors: [8,4,2,1]    & Shrink factors: [8,4,2,1]    \\
+                                           & Smoothing sigmas: [3,2,1,0]  & Smoothing sigmas: [3,2,1,0]  \\
+            SyN sampling                   & 5                            & 3                            \\
+            SyN gradient step              & 0.1                          & 0.1                          \\
+            Flow sigma                     & 18                           & 10                           \\
+            \bottomrule
+        \end{tabular}
+    }
+\end{table}
+
+Since the parameter search for ANTs registration did not yield a parameter set that produced satisfactory results, another parameter search was performed again with CMTK. For this framework, the parameter grid included energy weights, fast mode, grid spacing, exploration, IC weights, and refinement levels, as summarized in Table~\ref{tab:cmtk_ol_grid}.
+\begin{table}[H]
+    \centering
+    \small
+    \caption{CMTK optic lobe registration parameter grid explored during parameter optimization.}
+    \label{tab:cmtk_ol_grid}
+    \makebox[\textwidth][c]{%
+        \begin{tabular}{@{}p{5cm}p{10cm}@{}}
+            \toprule
+            \textbf{Parameter} & \textbf{Values Explored} \\
+            \midrule
+            Energy weights     & [1e0, 1e-1, 1e-2]        \\
+            Fast mode          & [true, false]            \\
+            Grid spacing       & [10,40,60,80]            \\
+            Exploration        & [16,26,32]               \\
+            IC weights         & [1e0,1e-1,1e-5]          \\
+            Refine             & [2,4]                    \\
+            Jacobian weight    & [0, 1e-2, 1e-1]          \\
+            Rigidity weight    & [0, 1e-2, 1e-1]          \\
+            \bottomrule
+        \end{tabular}
+    }
+\end{table}
+
+This grid explores the different values of regularization parameters, which are Jacobian weight, rigidity weight, energy weight, and the inverse-consistency (IC) weight. CMTK offers a fast setting which trades off some accuracy for speed, which was also explored. Multi-resolution configurations in CMTK done autmatically by defining \texttt{--coarsest} and \texttt{--refine}. The former defines the coarsest level, while the latter defines how many levels to refine after that. For example, \texttt{--coarsest 10 --refine 4} would create a pyramid with levels of 10, 5, 2, 1, and 0 (original resolution). Note that unlike ANTs, coarsest is not a shrink factor; it is defined as the upper limit for image sampling, but what this means is that this is the largest voxel size the image when it is downsampled in the multi-resolution pyramid. The grid spacing defines the distance between control points in the deformation field, with larger values resulting in coarser deformations. Exploration defines the initial step size when adjusting the control points, with larger values allowing for more extensive exploration.
+
+Applying a non-zero rigidity weight promoted noticeable improvements, but had increased the processing time from under an hour to around four to six hours. This was deemed impractical and was deliberately left out. IC weight of above 1e-5 also increased the computation time by more than an hour for a sample, and did not generate meaningful improvement. These are the only teo parameters that were set based on noticeable runtime difference, the others are determined based on visual inspection of the results, which compose the final parameters summarized in Table~\ref{tab:cmtk_ol_params}.
+
+\begin{table}[H]
+    \centering
+    \small
+    \caption{Final CMTK parameters used for optic lobe registration.}
+    \label{tab:cmtk_ol_params}
+    \makebox[\textwidth][c]{%
+        \begin{tabular}{@{}p{5cm}p{10cm}@{}}
+            \toprule
+            \textbf{Parameter} & \textbf{Final Value} \\
+            \midrule
+            Metric             & NCC                  \\
+            Fast mode          & enabled              \\
+            Energy weight      & 1e-1                 \\
+            IC weight          & 1e-5                 \\
+            Grid spacing       & 60                   \\
+            Exploration        & 16                   \\
+            Coarsest           & 10                   \\
+            Accuracy           & 0.05                 \\
+            Refine             & 4                    \\
+            Jacobian weight    & 1e-1                 \\
+            \bottomrule
+        \end{tabular}
+    }
+\end{table}
+
+When applied to the entire sample, the outcomes of ANTs and CMTK are noticeably different, but neither was conclusively superior across all samples. ANTs produced smoother and tighter boundaries, but at times also generated inaccuracies where CMTK did not. However, CMTK is generally sloppier, with rougher boundaries that do not conform well to the actual structures. Given these observations, ANTs was adopted as the default registration method while CMTK is retained as an alternative option within the pipeline, providing users with a secondary approach should ANTs yield suboptimal results for a given sample.
+
+
+\subsection{Postprocessing and Result Generation}
+After the segmented image is obtained, it is loaded back into SITK and then upsampled by using the inverse of the earlier downscale transform with a factor of \(2 \sqrt{2}\). Then the label statistics for these images are obtained by executing SITK’s LabelImageStatistics, which would automatically list the statistics for all the labels in the segmented image. In this scope, the values of interest are the volume and centroid. The data for the volumes and centroids are then organized and written into two respective CSV files. In addition, the left-right asymmetry values, both absolute and normalized to the total volume, are appended into the volumes table.
+
+The resulting images and transforms should already be organized as such inside the output folder.
+% TODO: show the image of the file structure
+
+For each of the resulting folders that the result from a registration step, including the pre-alignment, the NCC and NMI will be calculated for each NRRD image in that folder, and a CSV containing this information will be saved in the respective folder. For the analysis of this pipeline, the raw images were exported as NRRDs from the LIF and separated to provide the baseline metrics, but this is not part of the pipeline. Finally, the total time for each run of the pipeline and for each registration step would also be collected and written into a CSV file.
