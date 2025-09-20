@@ -6,13 +6,13 @@ The images are extracted from the LIF file using the Liffile library. A single L
 
 First, image intensities are rescaled to the range of 0–1, which is required for the subsequent steps. This normalization does not alter the histogram shape, but it is recommended that images have at least 8-bit depth, since lower bit depths reduce visible detail.
 
-To address the scattered bright speckle noise in the background, median filtering with kernel size of 3×3×2 was applied as it is known to be suitable for salt-and-pepper-like noise and while preserving edges \cite{medianBlur}. Contrast is then enhanced to keep the prominence of primary features, which was done with a method called Contrast Limited Adaptive Histogram Equalizer (CLAHE) using Scikit-image. CLAHE works by dividing the histogram into tiles and applying the histogram equalization for each tile, which is set to 60×60×60 voxels here, instead of globally, which helps to improve the detail visibility in both dark and bright areas. To prevent over-amplification in uniform areas, the contrast limit is applied by clipping the histogram at a predefined value, which in this case is 0.1, before redistributing the pixel intensities. It helps with regions with low local contrast \cite{Kumar2019CLAHE}, which is particularly useful in increasing the visibility of details inside the CB.
+To address the scattered bright speckle noise in the background, median filtering with kernel size of 3×3×2 was applied. Contrast is then enhanced to keep the prominence of primary features, which was done with a method called Contrast Limited Adaptive Histogram Equalizer (CLAHE) using Scikit-image. CLAHE works by dividing the histogram into tiles and applying the histogram equalization for each tile, which is set to 60×60×60 voxels here, instead of globally, which helps to improve the detail visibility in both dark and bright areas. To prevent over-amplification in uniform areas, the contrast limit is applied by clipping the histogram at a predefined value, which in this case is 0.1, before redistributing the pixel intensities. It helps with regions with low local contrast \cite{Kumar2019CLAHE}, which is particularly useful in increasing the visibility of details inside the CB.
 
 SITK and ANTs offer readily usable implementations of N4 bias field correction algorithm. It is a powerful method to correct bias in an image and is well known to improve registration \cite{Lowekamp2013SimpleITK}. During the trials, however, this step took a significant amount of time that it was deemed unsuitable to be a part of the pipeline. It can be reintegrated with greater computational power.
 
 For faster processing, the images are then downsampled and resampled so that the voxel size, spacing, and physical dimensions match that of the reference image. The image size is set to 512 × 512 × 178 voxels, which with the voxel size of 0.62208 µm in each axis, corresponds to a physical size of 318.62 × 318.62 × 110.74 µm. To account for potential diagonal orientations requiring rotation, a downsampling factor of \(2 \sqrt{2}\) is applied. The resampled images are centered within the defined space, with surrounding voxels filled with zeros. The reference images were resized in a similar way prior and are then provided to the pipeline. All samples and the reference images should occupy the same physical coordinates.
 
-At this stage, images are assumed to have similar intensity profiles, with noise removed and both the sample and reference brains fully preserved. Finally, histogram matching is performed between each sample and the 2010 reference since it was found to work very well with the final warp registration.
+At this stage, images are assumed to have similar intensity profiles, with noise removed and both the sample and reference brains fully preserved. Finally, histogram matching is performed between each sample and the JRFC2010 reference since it was found to work very well with the final warp registration.
 
 
 \subsubsection{Pre-alignment}
@@ -59,7 +59,7 @@ Following the instructions on their website, the model training in nnUNet was re
 
 In this case, five images were taken from \textit{D. melanogaster} sample 1 and another five from \textit{D. mercatorum} sample 1. These images were selected based on the presence of distinct features upon visual inspection. These were then segmented manually using Amira, with labels assigned as follows: background = 0, CB = 1, and OLs = 2.
 
-% TODO: maybe continue here and maybe talk about the GPU
+% TODO: (maybe) continue here and maybe talk about the GPU
 The segmented dataset for training has to be placed in the \texttt{nnUNet\_raw} folder. The name of the dataset folder itself has to follow this pattern: \texttt{Dataset\{datasetID\}\_\\\{datasetName\}}.
 
 The 2D configuration in nnUNet was chosen so that the segmentation was performed slice-wise, allowing the prediction to consider entire slices. nnUNet can configure this automatically, selecting the slicing dimension based on the axis with the largest voxel spacing. Since the images were resampled to be isotropic, just for this purpose, the voxel spacing in Z direction was simply changed in the metadata. No resampling was done in this segmentation step.
@@ -176,7 +176,7 @@ The results of this initial grid showed better improvements with 4 stages of mul
 \end{itemize}
 
 Among others, the two configurations: Param A and Param B produced the best results. This is not to say that the results are biologically accurate, since all of the segmentations generated for the OLL of CS\_05 retain a noticeable mistake. The two parameter sets produced similar results, with Param A achieving slightly better alignment but at the cost of significantly longer computation time. Given the marginal improvement, Param B was chosen as the default for OL registration to balance accuracy and efficiency. While Param A offers a slight edge in performance, the increased computational demand does not justify its use over Param B.
-% TODO: put in disc MAYBE that one takes ~20 mins the other takes >40 mins 
+% TODO: (suggestion:disc) put in disc MAYBE that one takes ~20 mins the other takes >40 mins 
 \begin{table}[H]
     \centering
     \small
@@ -259,5 +259,6 @@ After the segmented image is obtained, it is loaded back into SITK and then upsa
 
 The resulting images and transforms should already be organized as such inside the output folder.
 % TODO: show the image of the file structure
+% doesn't need to be an image but you need to show the folder struct things
 
 For each of the resulting folders that the result from a registration step, including the pre-alignment, the NCC and NMI will be calculated for each NRRD image in that folder, and a CSV containing this information will be saved in the respective folder. For the analysis of this pipeline, the raw images were exported as NRRDs from the LIF and separated to provide the baseline metrics, but this is not part of the pipeline. Finally, the total time for each run of the pipeline and for each registration step would also be collected and written into a CSV file.

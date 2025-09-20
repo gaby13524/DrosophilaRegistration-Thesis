@@ -1,0 +1,172 @@
+\newcommand{\figBrainComparison}{{
+            \begin{figure}[ht]
+                \centering
+                \includegraphics[width=\linewidth]{methods/CS_F01_volren.JPG}
+                \caption{Volumetric rendering of CS\_F01, showing the thick planar artifact likely due to the cover slip.}
+                \label{fig:brain01}
+            \end{figure}
+        }}
+
+\newcommand{\refComparison}{{
+            \begin{figure}[ht]
+                \centering
+                \includegraphics[width=\textwidth]{methods/refvsref2.JPG}
+                \caption{Comparison of the two reference brains: JRC2018 (top) and JFRC2010 (bottom).}
+                \label{fig:refvsref2}
+            \end{figure}
+            \FloatBarrier
+        }}
+
+\newenvironment{refOrthoGrid}{
+    \begin{figure}[ht]
+        \centering
+
+        % --- Top row ---
+        \begin{subfigure}{0.505\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{methods/2018orthoslice.JPG}
+            \label{fig:2018slice}
+        \end{subfigure}
+        \hfill
+        \begin{subfigure}{0.48\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{methods/2010orthoslice.JPG}
+            \label{fig:2010slice}
+        \end{subfigure}
+
+        \vspace{0.5em} % small vertical gap between rows
+
+        % --- Bottom row ---
+        \begin{subfigure}{0.5\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{methods/2018_labelvolren.JPG}
+            \label{fig:2018label}
+        \end{subfigure}
+        \hfill
+        \begin{subfigure}{0.485\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{methods/2010_labelvolren.JPG}
+            \label{fig:2010label}
+        \end{subfigure}
+
+        }{
+        % --- One global caption ---
+        \caption{JRC2018 (left) and JFRC2010 (right) reference brains: midline sagittal slices of intensity images (top) and volumetric renderings of segmentation images (bottom).}
+        \label{fig:refOrthoGrid}
+    \end{figure}
+}
+
+
+% TODO: the figure doesn't exist yet
+% \newcommand{\methodPipeline}{{
+%   \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=\textwidth]{methods/method_pipeline.png}
+%     \caption{Overview of the registration pipeline.}
+%     \label{fig:method_pipeline}
+%   \end{figure}
+%   \FloatBarrier
+% }}
+
+
+
+% TODO: take the volren images again (bad quality), the ones for w1118 might be wrong
+\newenvironment{sam1Cohort}{
+    \begin{figure}[ht]
+        \centering
+
+        % --- Top row ---
+        \begin{subfigure}{0.29\textwidth}
+            \includegraphics[width=\linewidth]{methods/CS_F01-OS.JPG}
+        \end{subfigure}
+        \hfill
+        \begin{subfigure}{0.29\textwidth}
+            \includegraphics[width=\linewidth]{methods/CS_F05-OS.JPG}
+        \end{subfigure}
+        \hfill
+        \begin{subfigure}{0.29\textwidth}
+            \includegraphics[width=\linewidth]{methods/CS_M01-OS.JPG}
+        \end{subfigure}
+
+        \vspace{0.5em}
+
+        % --- Bottom row ---
+        \begin{subfigure}{0.29\textwidth}
+            \includegraphics[width=\linewidth]{methods/CS_F01.JPG}
+        \end{subfigure}
+        \hfill
+        \begin{subfigure}{0.29\textwidth}
+            \includegraphics[width=\linewidth]{methods/CS_F05.JPG}
+        \end{subfigure}
+        \hfill
+        \begin{subfigure}{0.29\textwidth}
+            \includegraphics[width=\linewidth]{methods/CS_M01.JPG}
+        \end{subfigure}
+
+        % --- Global caption ---
+        \caption{Midline sagittal slices (top) and volumetric renderings (bottom) of the three selected cohorts: CS\_F01, CS\_F05, and CS\_M01.}
+        \label{fig:sam1Cohort}
+        }{
+    \end{figure}
+}
+
+
+\newenvironment{sam2CohortISO}{
+    \begin{figure}[ht]
+        \centering
+
+        % --- Top row ---
+        \begin{subfigure}{0.45\textwidth}
+            \includegraphics[width=\linewidth]{methods/iso1_F01-OS.JPG}
+        \end{subfigure}
+        \hfill
+        \begin{subfigure}{0.45\textwidth}
+            \includegraphics[width=\linewidth]{methods/iso1_M01-OS.JPG}
+        \end{subfigure}
+
+        \vspace{0.5em}
+
+        % --- Bottom row ---
+        \begin{subfigure}{0.45\textwidth}
+            \includegraphics[width=\linewidth]{methods/iso1_F01.JPG}
+        \end{subfigure}
+        \hfill
+        \begin{subfigure}{0.45\textwidth}
+            \includegraphics[width=\linewidth]{methods/iso1_M01.JPG}
+        \end{subfigure}
+
+        }{
+        \caption{Midline sagittal slices (top) and volumetric renderings (bottom) of the isogenic line cohorts: iso1\_F01 and iso1\_M01.}
+        \label{fig:sam2CohortISO}
+    \end{figure}
+}
+
+\newenvironment{sam2CohortW1118}{
+    \begin{figure}[ht]
+        \centering
+
+        % --- Top row ---
+        \begin{subfigure}{0.45\textwidth}
+            \includegraphics[width=\linewidth]{methods/w1118\_F01-OS.JPG}
+        \end{subfigure}
+        \hfill
+        \begin{subfigure}{0.45\textwidth}
+            \includegraphics[width=\linewidth]{methods/w1118\_M01-OS.JPG}
+        \end{subfigure}
+
+        \vspace{0.5em}
+
+        % --- Bottom row ---
+        \begin{subfigure}{0.45\textwidth}
+            \includegraphics[width=\linewidth]{methods/w1118\_F01.JPG}
+        \end{subfigure}
+        \hfill
+        \begin{subfigure}{0.45\textwidth}
+            \includegraphics[width=\linewidth]{methods/w1118\_M01.JPG}
+        \end{subfigure}
+
+        }{
+        \caption{Midline sagittal slices (top) and volumetric renderings (bottom) of the isogenic line cohorts: w1118\_F01 and w1118\_M01.}
+        \label{fig:sam2CohortW1118}
+    \end{figure}
+}

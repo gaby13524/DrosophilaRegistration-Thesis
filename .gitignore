@@ -1,5 +1,6 @@
-images/
 .vscode/
+images/figures/
+images/graphs/
 *.aux
 *.bbl
 *.blg

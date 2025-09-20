@@ -94,7 +94,7 @@ On the other hand, w1118 is an inbred line that isogenized for chromosome 1, 2, 
 % TODO: (maybe) talk about the intensities not being equal at the surface vs inside, particularly for CS_M01
 The images contain another planar noise on the dorsal side, which comes from the Poly(L)lysine coating on the slides. This is a common artifact that is present in all the samples, and it is not thick enough to interfere with the registration. They all generally contain speck-like noise in the background and some blurring at the surface boundaries. Like the CS\_F05 and w1118\_M01, some samples not included in the cohort still contain the lamina. The cohort was chosen based on the genetic and gender background, but no other individuals were chosen since the pipeline behaves similarly on them.
 
-% TODO: talk about the mercatorum samples here maybe? bc i use it to train nnunet 
+% TODO: (maybe) talk about the mercatorum samples here maybe? bc i use it to train nnunet 
 
 \subsection{Tools Used}
 
@@ -107,7 +107,7 @@ Another powerful tool is direct computation and application registration methods
 
 Amira provides a segmentation editor that was particularly useful for manually segmenting images for the initial nnUNet training dataset. Segmentations can be drawn with the brush tool on a few sparse slices, and the software can automatically interpolate between them. Corrections can be applied similarly, along with the interpolation. The segmentation progress could be inspected interactively in 3D, with each label displayed in different colors.
 
-% TODO: <<add the view of the ortho and the 3d view of the segmentation editor>>
+% TODO: (maybe) <<add the view of the ortho and the 3d view of the segmentation editor>>
 
 Unfortunately, the version of Amira used was not compatible with Nearly Raw Raster Data (NRRD) nor LIF images. In this project, only the Tag Image File Format (TIFF) version of the images can be used, where conversion is often required, and the spacing needed to be manually supplied for each image to be loaded.
 
@@ -126,7 +126,6 @@ Fiji is a distribution of ImageJ bundled with many plugins developed for biologi
 
 Many Fiji plugins and tools result from research projects at different institutions. Of particular interest for this project were Big Warp \cite{Thuma2023BigWarp, BigWarp2025} and VIB Protocol \cite{Jenett2006VIB, Longair2010VIBProtocol}, which automate the registration of Drosophila brains, albeit for one image at a time. These tools are natively available in Fiji and can be immediately. Fiji also supports the installation of custom plugins and macros, and as an open-source platform, the source code can be found on Github for modifications if necessary.
 
-% TODO: cite longair
 During the conception of this project, the plugin VIB Protocol developed by Longair et al. initially appeared promising because it implements automatic segmentation via registration with an accompanying annotated brain. However, it was quickly found to stop at a stage where it seems like the user needs to annotate at least one image first and lacks the intuitive guidance for doing so. The documentation in Fiji’s Plugin Manual did not clarify this, limiting its direct usability.
 
 A key contribution came from a custom plugin called Parallel-Fiji-CMTK-Registration by Sándor Kovács from the Institute of Zoology, University of Cologne. This plugin executes CMTK commands to register all images in a user-specified folder to a supplied reference image, given that they follow a certain naming convention \cite{Kovacs_Parallel_Fiji_CMTK_Registration}. Users can adjust the registration parameters such as accuracy and number of threads, but it also comes with pre-defined parameters that were chosen specifically for D. melanogaster brains. During testing, it was revealed that this workflow requires that the images are already preprocessed and pre-aligned in order to generate acceptable results. Therefore, it was decided that the CMTK registration can simply be appended into the preceding steps without going through Fiji.

@@ -1,0 +1,59 @@
+\newcommand{\CB_prog}{{
+            \begin{figure}[ht]
+                \centering
+                \includegraphics[width=\textwidth]{graphs/CB_dumbell.png}
+                \caption{The NCC and NMI metric values throughout the progression of the registration for the CB. The lines shown are for the average per line per sex, with the error bar representing the standard deviation of the entire genetic population.}
+                \label{fig:CB_prog}
+            \end{figure}
+            \FloatBarrier
+        }}
+
+\newcommand{\CB_finalNCC}{{
+            \begin{figure}[ht]
+                \centering
+                \includegraphics[width=\textwidth]{graphs/CB_violin.png}
+                \caption{The distribution of NCC values after the final CB registration.}
+                \label{fig:CB_finalNCC}
+            \end{figure}
+            \FloatBarrier
+        }}
+
+\newenvironment{OL_progNCC}{%
+    \begin{figure}[ht]
+        \centering
+        % --- Top: OLL ---
+        \begin{subfigure}{0.9\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{graphs/OLL_NCC.png}
+        \end{subfigure}
+        \vspace{0.5em}
+        % --- Bottom: OLR ---
+        \begin{subfigure}{0.9\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{graphs/OLR_NCC.png}
+        \end{subfigure}
+        }{%
+        \caption{The NCC values progression for both optic lobes (top: OLL, bottom: OLR) for the both registration frameworks (left: ANTs, right: CMTK). The lines shown are for the average per line per sex, with the error bar representing the standard deviation of the genetic population.}
+        \label{fig:OL_progNCC}
+    \end{figure}%
+}
+
+\newenvironment{OL_finalNCC}{%
+    \begin{figure}[ht]
+        \centering
+        % --- Top: OLL ---
+        \begin{subfigure}{0.9\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{graphs/OLL_violin.png}
+        \end{subfigure}
+        \vspace{0.5em}
+        % --- Bottom: OLR ---
+        \begin{subfigure}{0.9\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{graphs/OLR_violin.png}
+        \end{subfigure}
+        }{%
+        \caption{The distribution of NCC values for both optic lobes (top: OLL, bottom: OLR) and both frameworks (left: ANTs, right: CMTK) after the final registration.}
+        \label{fig:OL_finalNCC}
+    \end{figure}%
+}
