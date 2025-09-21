@@ -20,7 +20,7 @@
 \usepackage{placeins}
 \usepackage{subfiles}
 
-\graphicspath{{images/figures/}}
+% \graphicspath{{images/figures/}}
 
 % ---------- METADATA ----------
 \title{Your Thesis Title}
@@ -38,6 +38,16 @@
   {0pt}  % left margin
   {3ex plus 1ex minus .2ex}  % space before
   {2ex}  % space after
+
+% Define additional subsection levels
+\titleformat{\paragraph}[runin]{\normalfont\normalsize\bfseries}{\theparagraph}{1em}{}
+\titleformat{\subparagraph}[runin]{\normalfont\normalsize\bfseries}{\thesubparagraph}{1em}{}
+
+% Define custom subsection levels
+% FIXME: uncomment if they're creating errors
+\newcommand{\subsubsubsection}[1]{\paragraph{#1}}
+\newcommand{\subsubsubsubsection}[1]{\subparagraph{#1}}
+
 
 % ---------- DOCUMENT ----------
 \begin{document}
@@ -157,7 +167,6 @@ This pipeline was developed mainly to analyze the \textit{Drosophila mercatorum}
 \vspace{1cm}
 
 % TODO: check this later and merge, maybe put the input thing into the intro
-% \section{Pipeline Structure}
 % This section elaborates the details of each component in the pipeline, with special attention on the preprocessing; the reasoning behind the construction will be expanded in the results. This pipeline will need 3 inputs: the path to the LIF file, the path to the folder where the appropriate reference files are stored, and the folder for all the outputs. Since the reference files were also downsampled and padded as described below, the path to the reference folder has a default value that points to the reference files used throughout the development.
 
 {\Large This chapter details the architecture of the final pipeline, comprising the building blocks and the parameters that are in place. It discusses the role of each component within the pipeline, how they work, and the flow of data between successive stages. Considerations behind the final structure and parameters are tied closely to the features of the sample and the results of each step, and are thus expanded in the following sections.}
@@ -170,6 +179,14 @@ This pipeline was developed mainly to analyze the \textit{Drosophila mercatorum}
 % TODO: might want to adjust this later
 {\Large This chapter presents the results and, where applicable, performance evaluation for each key step of the pipeline. They are shown in sequence, immediately followed by discussion to interpret and contextualize the findings, given that the parameters used are heavily dependent on these results. The chapter thus elaborates on the considerations behind the final pipeline structure and parameter choices, providing insight into the rationale for design decisions.}
 
+% Load figure definitions before including results
+% \input{images/resultCB_figures.tex}
+% \input{images/resultOL_figures.tex}
+% \input{images/preprocess_res.tex}
+% \input{images/dfield.tex}
+% \input{images/graphs.tex}
+
+\include{sections/results}
 
 % ---------- CHAPTER 5: CONCLUSION ----------
 \section{Conclusion and Future Work}

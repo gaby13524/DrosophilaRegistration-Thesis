@@ -7,14 +7,14 @@
         % --- Top: OLL ---
         \begin{subfigure}{0.9\textwidth}
             \centering
-            \includegraphics[width=\linewidth]{figures/OL/CSF01_OLL-S166.JPG}
+            \includegraphics[width=\linewidth]{images/figures/OL/CSF01_OLL-S166.JPG}
             \caption{OLL (left lobe) of CS\_F01 at slice 166 instead of 160}
         \end{subfigure}
         \vspace{0.5em}
         % --- Bottom: OLR ---
         \begin{subfigure}{0.9\textwidth}
             \centering
-            \includegraphics[width=\linewidth]{figures/OL/CSF01_OLR.JPG}
+            \includegraphics[width=\linewidth]{images/figures/OL/CSF01_OLR.JPG}
             \caption{OLR (right lobe) of CS\_F01}
         \end{subfigure}
         }{%
@@ -30,14 +30,14 @@
         % --- Top: OLL ---
         \begin{subfigure}{0.9\textwidth}
             \centering
-            \includegraphics[width=\linewidth]{figures/OL/CSF05_OLL.JPG}
+            \includegraphics[width=\linewidth]{images/figures/OL/CSF05_OLL.JPG}
             \caption{OLL (left lobe) of CS\_F05}
         \end{subfigure}
         \vspace{0.5em}
         % --- Bottom: OLR ---
         \begin{subfigure}{0.9\textwidth}
             \centering
-            \includegraphics[width=\linewidth]{figures/OL/CSF05_OLR.JPG}
+            \includegraphics[width=\linewidth]{images/figures/OL/CSF05_OLR.JPG}
             \caption{OLR (right lobe) of CS\_F05}
         \end{subfigure}
         }{%
@@ -46,17 +46,17 @@
     \end{figure}%
 }
 
-\newcommand{\CSF05_laminaExclusion}{{
-            \begin{figure}[ht]
-                \centering
-                \begin{subfigure}{0.9\textwidth}
-                    \centering
-                    \includegraphics[width=\linewidth]{figures/OL/CSF05_OLL-S123.JPG}
-                    \caption{Sagittal slice of CS\_F05 OLL at slice 123, showing the exclusion of the lamina by both framworks.}
-                    \label{fig:CSF05_laminaExclusion}
-                \end{subfigure}
-            \end{figure}
-        }}
+\newenvironment{CSF05laminaExclusion}{
+    \begin{figure}[ht]
+        \centering
+        \begin{subfigure}{0.9\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{images/figures/OL/CSF05_OLR_S123.JPG}
+            \caption{Sagittal slice of CS\_F05 OLR at slice 123, showing the exclusion of the lamina by both frameworks.}
+            \label{fig:CSF05laminaExclusion}
+        \end{subfigure}
+        }
+        {\end{figure}}
 
 \newenvironment{OLFigCSM01}{%
     \begin{figure}[ht]
@@ -64,15 +64,13 @@
         % --- Top: OLL ---
         \begin{subfigure}{0.9\textwidth}
             \centering
-            \includegraphics[width=\linewidth]{figures/OL/CSM01_OLL.JPG}
-            \caption{OLL (left lobe) of CS\_M01}
+            \includegraphics[width=\linewidth]{images/figures/OL/CSM01_OLL.JPG}
         \end{subfigure}
         \vspace{0.5em}
         % --- Bottom: OLR ---
         \begin{subfigure}{0.9\textwidth}
             \centering
-            \includegraphics[width=\linewidth]{figures/OL/CSM01_OLR.JPG}
-            \caption{OLR (right lobe) of CS\_M01}
+            \includegraphics[width=\linewidth]{images/figures/OL/CSM01_OLR.JPG}
         \end{subfigure}
         }{%
         \caption{Optic lobe (OL) views for CS\_M01: OLL (top) and OLR (bottom).}
@@ -80,17 +78,17 @@
     \end{figure}%
 }
 
-\newcommand{\iso1F01_OLLunlabeled}{{
-            \begin{figure}[ht]
-                \centering
-                \begin{subfigure}{0.9\textwidth}
-                    \centering
-                    \includegraphics[width=\linewidth]{figures/OL/ISO1F01_OLL-S160-orig.JPG}
-                    \caption{Unlabeled midline sagittal slice of ISO1F01 OLL.}
-                    \label{fig:iso1F01_OLLunlabeled}
-                \end{subfigure}
-            \end{figure}
-        }}
+\newenvironment{isoOneF01OLLunlabeled}{
+    \begin{figure}[ht]
+        \centering
+        \begin{subfigure}{0.9\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{images/figures/OL/ISO1F01_OLL-S160-orig.JPG}
+            \caption{Unlabeled midline sagittal slice of iso1\_F01 OLL.}
+            \label{fig:isoOneF01OLLunlabeled}
+        \end{subfigure}
+        }
+        {\end{figure}}
 
 \newenvironment{OLFigISO1F01}{%
     \begin{figure}[ht]
@@ -98,14 +96,14 @@
         % --- Top: OLL ---
         \begin{subfigure}{0.9\textwidth}
             \centering
-            \includegraphics[width=\linewidth]{figures/OL/ISO1F01_OLL-S160.JPG} % everything is assumed to be 160 if not specified
+            \includegraphics[width=\linewidth]{images/figures/OL/ISO1F01_OLL-S160.JPG} % everything is assumed to be 160 if not specified
             \caption{OLL (left lobe) of ISO1F01}
         \end{subfigure}
         \vspace{0.5em}
         % --- Bottom: OLR ---
         \begin{subfigure}{0.9\textwidth}
             \centering
-            \includegraphics[width=\linewidth]{figures/OL/ISO1F01_OLR.JPG}
+            \includegraphics[width=\linewidth]{images/figures/OL/ISO1F01_OLR.JPG}
             \caption{OLR (right lobe) of ISO1F01}
         \end{subfigure}
         }{%
@@ -120,14 +118,14 @@
         % --- Top: OLL ---
         \begin{subfigure}{0.9\textwidth}
             \centering
-            \includegraphics[width=\linewidth]{figures/OL/iso1M01_OLL-S160.JPG}
+            \includegraphics[width=\linewidth]{images/figures/OL/iso1M01_OLL-S160.JPG}
             \caption{OLL (left lobe) of iso1M01}
         \end{subfigure}
         \vspace{0.5em}
         % --- Bottom: OLR ---
         \begin{subfigure}{0.9\textwidth}
             \centering
-            \includegraphics[width=\linewidth]{figures/OL/ISO1M01_OLR.JPG}
+            \includegraphics[width=\linewidth]{images/figures/OL/ISO1M01_OLR.JPG}
             \caption{OLR (right lobe) of iso1M01}
         \end{subfigure}
         }{%
@@ -136,17 +134,17 @@
     \end{figure}%
 }
 
-\newcommand{\iso1M01_OLLbad}{{
-            \begin{figure}[ht]
-                \centering
-                \begin{subfigure}{0.9\textwidth}
-                    \centering
-                    \includegraphics[width=\linewidth]{figures/OL/ISO1M01_OLL-S151.JPG}
-                    \caption{Sagittal slice of ISO1M01 OLL at slice 151, showing the inaccuracy of the inverted label produced by ANTs.}
-                    \label{fig:iso1M01_OLLbad}
-                \end{subfigure}
-            \end{figure}
-        }}
+\newenvironment{isoOneM01OLLbad}{
+    \begin{figure}[ht]
+        \centering
+        \begin{subfigure}{0.9\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{images/figures/OL/ISO1M01_OLL-S151.JPG}
+            \caption{Sagittal slice of ISO1M01 OLL at slice 151, showing the inaccuracy of the inverted label produced by ANTs.}
+            \label{fig:isoOneM01OLLbad}
+        \end{subfigure}
+        }
+        {\end{figure}}
 
 \newenvironment{OLFigW1118F01}{%
     \begin{figure}[ht]
@@ -154,14 +152,14 @@
         % --- Top: OLL ---
         \begin{subfigure}{0.9\textwidth}
             \centering
-            \includegraphics[width=\linewidth]{figures/OL/W1118F01-OLL.JPG}
+            \includegraphics[width=\linewidth]{images/figures/OL/W1118F01-OLL.JPG}
             \caption{OLL (left lobe) of W1118F01}
         \end{subfigure}
         \vspace{0.5em}
         % --- Bottom: OLR ---
         \begin{subfigure}{0.9\textwidth}
             \centering
-            \includegraphics[width=\linewidth]{figures/OL/W1118F01-OLR.JPG}
+            \includegraphics[width=\linewidth]{images/figures/OL/W1118F01-OLR.JPG}
             \caption{OLR (right lobe) of W1118F01}
         \end{subfigure}
         }{%
@@ -176,14 +174,14 @@
         % --- Top: OLL ---
         \begin{subfigure}{0.9\textwidth}
             \centering
-            \includegraphics[width=\linewidth]{figures/OL/W1118M01_OLL.JPG}
+            \includegraphics[width=\linewidth]{images/figures/OL/W1118M01_OLL.JPG}
             \caption{OLL (left lobe) of W1118M01}
         \end{subfigure}
         \vspace{0.5em}
         % --- Bottom: OLR ---
         \begin{subfigure}{0.9\textwidth}
             \centering
-            \includegraphics[width=\linewidth]{figures/OL/W1118M01_OLR.JPG}
+            \includegraphics[width=\linewidth]{images/figures/OL/W1118M01_OLR.JPG}
             \caption{OLR (right lobe) of W1118M01}
         \end{subfigure}
         }{%
@@ -192,23 +190,23 @@
     \end{figure}%
 }
 
-\newenvironment{W1118M01_bad}{%
+\newenvironment{W1118M01bad}{%
     \begin{figure}[ht]
         \centering
         % --- Top: OLL ---
         \begin{subfigure}{0.9\textwidth}
             \centering
-            \includegraphics[width=\linewidth]{figures/OL/W1118M01_OLL_S170.JPG}
+            \includegraphics[width=\linewidth]{images/figures/OL/W1118M01_OLL_S170.JPG}
             \caption{OLL (left lobe) of W1118M01 at slice 170}
-            \label{fig:W1118M01_bad_OLL}
+            \label{fig:W1118M01badOLL}
         \end{subfigure}
         \vspace{0.5em}
         % --- Bottom: OLR ---
         \begin{subfigure}{0.9\textwidth}
             \centering
-            \includegraphics[width=\linewidth]{figures/OL/W1118M01_OLR_S128.JPG}
+            \includegraphics[width=\linewidth]{images/figures/OL/W1118M01_OLR_S128.JPG}
             \caption{OLR (right lobe) of W1118M01 at slice 128}
-            \label{fig:W1118M01_bad_OLR}
+            \label{fig:W1118M01badOLR}
 
         \end{subfigure}
         }{%

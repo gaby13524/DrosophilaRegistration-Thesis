@@ -1,157 +1,157 @@
-
-\newcommand{\paramAB_comparison}{
+\newcommand{\paramABcomparison}{
     \begin{figure}[ht]
         \centering
-        \includegraphics[width=\textwidth]{figures/CB/paramA(left) vs param B(right).JPG}
+        \includegraphics[width=\textwidth]{"images/figures/CB/paramA_left_vs_paramB_right.JPG"}
         \caption{Label result for the Central Brain of CS\_F01, parameter set A (left) and parameter set B (right).}
-        \label{fig:CSF01_regResults}
+        \label{fig:paramABcomparison}
     \end{figure}
 }
 
-\newcommand{\CSF01_regResults}{
+\newenvironment{CSF01regResults}{
     \begin{figure}[ht]
         \centering
-        \includegraphics[width=\textwidth]{figures/CB/CSF01_reg.png}
+        \includegraphics[width=\textwidth]{images/figures/CB/CSF01_reg.png}
         \caption{Registration result for the Central Brain of CS\_F01, parameter set B. Top left: rigid, separated; Top right: affine; Bottom left: elastic warped; Bottom right: reference.}
-        \label{fig:CSF01_regResults}
-    \end{figure}
-}
+        \label{fig:CSF01regResults}
+        }
+        {\end{figure}}
 
-\newcommand{\CSF01_label}{
+\newenvironment{CSF01label}{
     \begin{figure}[ht]
         \centering
-        \includegraphics[width=\textwidth]{figures/CB/CSF01.JPG}
-        \caption{Original image after pre-alignment (left) and its back-propagated labels (right) for the Central Brain of CS\_F01 using parameter set B.}
-        \label{fig:CSF01_label}
-    \end{figure}
-}
+        \includegraphics[width=\textwidth]{images/figures/CB/CSF01.JPG}
+        \caption{Original image after pre\-alignment (left) and its back-propagated labels (right) for the Central Brain of CS\_F01 using parameter set B.}
+        \label{fig:CSF01label}
+        }
+        {\end{figure}}
 
 
-\newcommand{\CSF05_regResults}{
+\newenvironment{CSF05regResults}{
     \begin{figure}[ht]
         \centering
-        \includegraphics[width=\textwidth]{figures/CB/CSF05_reg.png}
+        \includegraphics[width=\textwidth]{images/figures/CB/CSF05_reg.png}
         \caption{Registration result for the Central Brain of CS\_F05, parameter set B. Top left: rigid, separated; Top right: affine; Bottom left: elastic warped; Bottom right: reference.}
-        \label{fig:CSF05_regResults}
-    \end{figure}
-}
+        \label{fig:CSF05regResults}
+        }
+        {\end{figure}}
 
-\newcommand{\CSF05_label}{
+\newenvironment{CSF05label}{
     \begin{figure}[ht]
         \centering
-        \includegraphics[width=\textwidth]{figures/CB/CSF05.JPG}
+        \includegraphics[width=\textwidth]{images/figures/CB/CSF05.JPG}
         \caption{Original image after pre-alignment (left) and its back-propagated labels (right) for the Central Brain of CS\_F05 using parameter set B.}
-        \label{fig:CSF05_label}
-    \end{figure}
-}
+        \label{fig:CSF05label}
+        }
+        {\end{figure}}
 
-\newcommand{\CSM01_regResults}{
+\newenvironment{CSM01regResults}{
     \begin{figure}[ht]
         \centering
-        \includegraphics[width=\textwidth]{figures/CB/CSM01_reg.png}
+        \includegraphics[width=\textwidth]{images/figures/CB/CSM01_reg.png}
         \caption{Registration result for the Central Brain of CS\_M01, parameter set B. Top left: rigid, separated; Top right: affine; Bottom left: elastic warped; Bottom right: reference.}
-        \label{fig:CSM01_regResults}
-    \end{figure}
-}
+        \label{fig:CSM01regResults}
+        }
+        {\end{figure}}
 
-\newcommand{\CSM01_label}{
+\newenvironment{CSM01label}{
     \begin{figure}[ht]
         \centering
-        \includegraphics[width=\textwidth]{figures/CB/CSM01.JPG}
+        \includegraphics[width=\textwidth]{images/figures/CB/CSM01.JPG}
         \caption{Original image after pre-alignment (left) and its back-propagated labels (right) for the Central Brain of CS\_M01 using parameter set B.}
-        \label{fig:CSM01_label}
-    \end{figure}
-}
+        \label{fig:CSM01label}
+        }
+        {\end{figure}}
 
-\newcommand{\iso1F01_regResults}{
+\newenvironment{isoOneF01regResults}{
     \begin{figure}[ht]
         \centering
-        \includegraphics[width=\textwidth]{figures/CB/iso1F01_reg.png}
+        \includegraphics[width=\textwidth]{images/figures/CB/iso1F01_reg.png}
         \caption{Registration result for the Central Brain of iso1\_F01, parameter set B. Top left: rigid, separated; Top right: affine; Bottom left: elastic warped; Bottom right: reference.}
-        \label{fig:iso1F01_regResults}
-    \end{figure}
-}
+        \label{fig:isoOneF01regResults}
+        }
+        {\end{figure}}
 
-\newcommand{\iso1F01_label1}{
+\newenvironment{isoOneF01label1}{
     \begin{figure}[ht]
         \centering
-        \includegraphics[width=\textwidth]{figures/CB/ISO1F01.JPG}
+        \includegraphics[width=\textwidth]{images/figures/CB/ISO1F01.JPG}
         \caption{Original image after pre-alignment (left) and its back-propagated labels (right) for the Central Brain of iso1\_F01 using parameter set B.}
-        \label{fig:iso1F01_label1}
-    \end{figure}
-}
+        \label{fig:isoOneF01label1}
+        }
+        {\end{figure}}
 
-\newcommand{\iso1F01_label2}{
+\newenvironment{isoOneF01label2}{
     \begin{figure}[ht]
         \centering
-        \includegraphics[width=\textwidth]{figures/CB/paramA-left vs paramB-right iso1F01 slice109.JPG}
+        \includegraphics[width=\textwidth]{"images/figures/CB/paramA-left vs paramB-right iso1F01 slice109.JPG"}
         \caption{Propagated labels or iso1\_F01 from parameter set A (top left), parameter set B (top right), and the pre-aligned original image (bottom left).}
-        \label{fig:iso1F01_label2}
-    \end{figure}
-}
+        \label{fig:isoOneF01label2}
+        }
+        {\end{figure}}
 
-\newcommand{\iso1M01_regResults}{
+\newenvironment{isoOneM01regResults}{%
     \begin{figure}[ht]
         \centering
-        \includegraphics[width=\textwidth]{figures/CB/iso1M01_reg.png}
+        \includegraphics[width=\textwidth]{images/figures/CB/iso1M01_reg.png}
         \caption{Registration result for the Central Brain of iso1\_M01, parameter set B. Top left: rigid, separated; Top right: affine; Bottom left: elastic warped; Bottom right: reference.}
-        \label{fig:iso1M01_regResults}
-    \end{figure}
-}
+        \label{fig:isoOneM01regResults}
+        }
+        {\end{figure}}
 
-\newcommand{\iso1M01_label}{
+\newenvironment{isoOneM01label}{%
     \begin{figure}[ht]
         \centering
-        \includegraphics[width=\textwidth]{figures/CB/ISO1M01.JPG}
+        \includegraphics[width=\textwidth]{images/figures/CB/ISO1M01.JPG}
         \caption{Original image after pre-alignment (left) and its back-propagated labels (right) for the Central Brain of iso1\_M01 using parameter set B.}
-        \label{fig:iso1M01_label}
-    \end{figure}
-}
+        \label{fig:isoOneM01label}
+        }
+        {\end{figure}}
 
-\newcommand{\w1118F01_regResults}{
+\newenvironment{w1118F01regResults}{
     \begin{figure}[ht]
         \centering
-        \includegraphics[width=\textwidth]{figures/CB/w1118F01_reg.png}
+        \includegraphics[width=\textwidth]{images/figures/CB/w1118F01_reg.png}
         \caption{Registration result for the Central Brain of w1118\_F01, parameter set B. Top left: rigid, separated; Top right: affine; Bottom left: elastic warped; Bottom right: reference.}
-        \label{fig:w1118F01_regResults}
-    \end{figure}
-}
+        \label{fig:w1118F01regResults}
+        }
+        { \end{figure}}
 
-\newcommand{\w1118F01_label}{
+\newenvironment{w1118F01label}{
     \begin{figure}[ht]
         \centering
-        \includegraphics[width=\textwidth]{figures/CB/w1118f01.JPG}
+        \includegraphics[width=\textwidth]{images/figures/CB/w1118f01.JPG}
         \caption{Original image after pre-alignment (left) and its back-propagated labels (right) for the Central Brain of w1118\_F01 using parameter set B.}
-        \label{fig:w1118F01_label}
-    \end{figure}
-}
+        \label{fig:w1118F01label}
+        }
+        { \end{figure}}
 
-\newcommand{\w1118M01_regResults}{
+\newenvironment{w1118M01regResults}{
     \begin{figure}[ht]
         \centering
-        \includegraphics[width=\textwidth]{figures/CB/w1118M01_reg.png}
+        \includegraphics[width=\textwidth]{images/figures/CB/w1118M01_reg.png}
         \caption{Registration result for the Central Brain of w1118\_M01, parameter set B. Top left: rigid, separated; Top right: affine; Bottom left: elastic warped; Bottom right: reference.}
-        \label{fig:w1118M01_regResults}
-    \end{figure}
-}
+        \label{fig:w1118M01regResults}
+        }
+        { \end{figure}}
 
-\newcommand{\iso1M01_label}{
+\newenvironment{w1118M01label}{
     \begin{figure}[ht]
         \centering
-        \includegraphics[width=\textwidth]{figures/CB/ISO1M01.JPG}
-        \caption{Original image after pre-alignment (left) and its back-propagated labels (right) for the Central Brain of iso1\_M01 using parameter set B.}
-        \label{fig:iso1M01_label}
-    \end{figure}
-}
+        \includegraphics[width=\textwidth]{images/figures/CB/w1118m01.JPG}
+        \caption{Original image after pre-alignment (left) and its back-propagated labels (right) for the Central Brain of w1118\_M01 using parameter set B.}
+        \label{fig:w1118M01label}
+        }
+        { \end{figure}}
+
 
 % paramA-left vs paramB-right iso1F01 slice109.JPG
-% \newcommand{\sam1WarpArtifact}{
+% \expandafter\newcommand\csname sam1WarpArtifact\endcsname{
 %     \begin{figure}[ht]
 %         \centering
 %         % --- Top row ---
 %         \begin{subfigure}{0.9\textwidth}
 %             \centering
-%             \includegraphics[width=\linewidth]{figures/CB/CSF01_warp-artifact.png}
+%             \includegraphics[width=\linewidth]{images/figures/CB/CSF01_warp-artifact.png}
 %         \end{subfigure}
 
 %         \vspace{0.5em} % small vertical gap between rows
@@ -159,7 +159,7 @@
 %         % --- Bottom row ---
 %         \begin{subfigure}{0.9\textwidth}
 %             \centering
-%             \includegraphics[width=\linewidth]{figures/CB/CSM01_left_F05_right_warp-artifact.png}
+%             \includegraphics[width=\linewidth]{images/figures/CB/CSM01_left_F05_right_warp-artifact.png}
 %         \end{subfigure}
 
 %         % --- One global caption ---
