@@ -55,12 +55,19 @@
 
 ## 8. Future Directions
 - Incorporate manual annotations for ground-truth evaluation.
+- more extensive parameter sweeps to identify optimal settings across diverse samples.
+- nnUNet finetuning with a larger, more diverse training set:
+  - Current model trained on limited data; performance should improve with additional data.
+- more samples to better capture variability and improve robustness.
+  - Investigate adaptive parameter tuning (sample-specific vs dataset-robust strategies), when there are more samples.
+- try an approach using groupwise registration to create a batch-specific template first, register it to the reference, and then propagate to individuals.
 - Explore hybrid approaches (e.g., CMTK initialization followed by ANTs refinement).
-- Investigate adaptive parameter tuning (sample-specific vs dataset-robust strategies).
-- Consider template refinement to reduce bias and improve alignment of challenging samples.
+- Use the the pipeline with only major structures in the labels to train another nnUNet model, or other deep learning model, to segment the brains into major structures only, and then use it for landmark-based registration.
 
 ## 9. Overall Conclusion
 - Param B (ANTs) is more robust for CB registration across diverse samples.
 - For OL, CMTK vs ANTs presents a trade-off between boundary smoothness and internal accuracy.
 - Quantitative metrics complemented qualitative evaluation, confirming robustness of chosen parameters while highlighting limitations of purely numerical approaches.
 - Emphasizes the need for careful parameter optimization, balanced evaluation, and integration of both visual and numerical criteria in brain registration workflows.
+
+

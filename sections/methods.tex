@@ -42,8 +42,7 @@ While comparing the two, JFRC2010 looks significantly flatter with more texture,
 
 
 % FIXME: need to check if we're using JFRC or JRC
-Nonetheless, this project used the JFRC2010 due to the direct usability of the label images. Under the premise that the registration to JFRC2010 fits well and the inverse results in the correct labeling of the samples, neither the flatness nor the individual artifacts that exist in JFRC2010 matter in practice. In practice, the labeling could also be acquired for the JRC2018 image; however, since this would require collecting the ROIs, merging them, possibly consolidating overlaps, and then creating the left-right assignment, it was not carried out for this project due to time constraints.
-
+This project was initially conceived with JFRC2010 as the reference brain, but after testing the registration on a few samples, it was found that the registration results were not satisfactory. It is still used for the preprocessing step, but the registration uses the JRC2018 since it was found to yield significantly better results across all samples.
 % also talk about how JRC lsbelling is split to let n right without considering whether the structure is actually bilateral or not at Dr. Linneweber's req
 
 \subsection{Sample Imaging}

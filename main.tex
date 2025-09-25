@@ -19,6 +19,7 @@
 \usepackage{titlesec}
 \usepackage{placeins}
 \usepackage{subfiles}
+\usepackage{siunitx}
 
 % \graphicspath{{images/figures/}}
 
@@ -44,7 +45,6 @@
 \titleformat{\subparagraph}[runin]{\normalfont\normalsize\bfseries}{\thesubparagraph}{1em}{}
 
 % Define custom subsection levels
-% FIXME: uncomment if they're creating errors
 \newcommand{\subsubsubsection}[1]{\paragraph{#1}}
 \newcommand{\subsubsubsubsection}[1]{\subparagraph{#1}}
 
@@ -173,11 +173,11 @@ This pipeline was developed mainly to analyze the \textit{Drosophila mercatorum}
 
 \include{sections/pipeline_struct}
 % ---------- CHAPTER 4: RESULTS ----------
-\section{Results and Discussion}
+\section{Pipeline Results}
 \addcontentsline{toc}{chapter}{Results}
 \vspace{1cm}
 % TODO: might want to adjust this later
-{\Large This chapter presents the results and, where applicable, performance evaluation for each key step of the pipeline. They are shown in sequence, immediately followed by discussion to interpret and contextualize the findings, given that the parameters used are heavily dependent on these results. The chapter thus elaborates on the considerations behind the final pipeline structure and parameter choices, providing insight into the rationale for design decisions.}
+{\Large This chapter presents the results of key steps of the pipeline: preprocessing up to segmentation, registration for the central brain and optic lobes, and the resulting volumetric output of the pipeline. It includes the qualitative and quantitative assessment of the results, highlighting key findings and observations made during the analysis.}
 
 % Load figure definitions before including results
 % \input{images/resultCB_figures.tex}
@@ -187,15 +187,22 @@ This pipeline was developed mainly to analyze the \textit{Drosophila mercatorum}
 % \input{images/graphs.tex}
 
 \include{sections/results}
+\section{Discussion}
+\addcontentsline{toc}{chapter}{Discussion}
+\vspace{1cm}
+{\Large This chapter discusses the implications of the results presented in the previous section. The results are interpreted in the context of the project's objectives, addressing the accuracy and limitations of the pipeline, followed by an asymmetry analysis of the resulting data. It also highlights challenges encountered and potential areas for improvement.}
+\include{sections/discussion}
 
 % ---------- CHAPTER 5: CONCLUSION ----------
 \section{Conclusion and Future Work}
 \addcontentsline{toc}{chapter}{Conclusion}
 \vspace{1cm}
-{\Large This chapter summarizes the key findings of the project and discusses their implications. It reflects on the effectiveness of the pipeline and the impact of the design choices on overall performance. The chapter also outlines potential directions for future work, including strategies to incorporate other tools or pursue alternative approaches to enhance overall results. }
+{\Large This chapter summarizes the key findings of the project and discusses their implications. It reflects on the performance of the pipeline and the impact of the design choices on overall performance. The chapter also outlines potential directions for future work, including strategies to incorporate other tools or pursue alternative approaches to enhance overall results. }
 
-\section{Summary of Contributions}
-\section{Future Work}
+\include{sections/short_conclusion}
+
+% \section{Summary of Contributions}
+% \section{Future Work}
 
 % ---------- REFERENCES ----------
 \addcontentsline{toc}{chapter}{References}
