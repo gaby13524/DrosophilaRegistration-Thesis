@@ -1,0 +1,99 @@
+\newenvironment{dfieldOS}{%
+    \begin{figure}[H]
+        \centering
+        % --- Top: OLL ---
+        \begin{subfigure}{0.45\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{images/figures/dfield/antsCBdfield1.JPG}
+        \end{subfigure}
+        % --- Bottom: OLR ---
+        \begin{subfigure}{0.45\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{images/figures/dfield/antsOLdfield1.JPG}
+        \end{subfigure}
+        }{%
+        \caption{Vector field of ANTs warp transform at the respective sagittal slice of the CB (top) and OL (bottom) registrations. The underlying images are the corresponding affine-transformed parts of CS\_F01 in color, overlaid on the JRC2018 templates of the respective parts in grayscale.}
+        \label{fig:dfieldOS}
+    \end{figure}%
+}
+
+\newenvironment{dfieldvolren}{%
+    \begin{figure}[H]
+        \centering
+        % --- Top: OLL ---
+        \begin{subfigure}{0.9\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{images/figures/dfield/CaptureCB.JPG}
+        \end{subfigure}
+        \vspace{0.5em}
+        % --- Bottom: OLR ---
+        \begin{subfigure}{0.9\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{images/figures/dfield/Capture.JPG}
+        \end{subfigure}
+        }{%
+        \caption{Side view of the field as shown in \ref{fig:dfieldOS}, shown with the volume rendering of the warped CB (top) and OL (bottom) of CS\_F01. Note that the depicted vectors are of a slice, respresenting the displacements of the voxels from that slice only.}
+        \label{fig:dfieldvolren}
+    \end{figure}%
+}
+
+% i don't think we really need this of we have the thing from above (the 2 that also includes the volren)
+\newcommand{\XYsliceCBdfield}{{
+            \begin{figure}[H]
+                \centering
+                \includegraphics[width=\textwidth]{images/figures/dfield/antsCBdfield2.JPG}
+                \caption{}
+                \label{fig:XYsliceCBdfield}
+            \end{figure}
+            \FloatBarrier
+        }}
+
+\newcommand{\magWarpCB}{{
+            \begin{figure}[H]
+                \centering
+                \includegraphics[width=\textwidth]{images/graphs/magWarp_CB.png}
+                \caption{Distribution of the largest magnitudes of CB displacement fields.}
+                \label{fig:magWarpCB}
+            \end{figure}
+            \FloatBarrier
+        }}
+
+\newenvironment{magwarpOLL}{%
+    \begin{figure}[H]
+        \centering
+        % --- Top: OLL ---
+        \begin{subfigure}{0.9\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{images/graphs/magWarp_OLLants.png}
+        \end{subfigure}
+        \vspace{0.5em}
+        % --- Bottom: OLR ---
+        \begin{subfigure}{0.9\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{images/graphs/magWarp_OLLcmtk.png}
+        \end{subfigure}
+        }{%
+        \caption{Distribution of the largest magnitudes of OLL displacement fields from the ANTs framework (top) and the CMTK framework (bottom).}
+        \label{fig:magWarpOLL}
+    \end{figure}%
+}
+
+\newenvironment{magwarpOLR}{%
+    \begin{figure}[H]
+        \centering
+        % --- Top: OLL ---
+        \begin{subfigure}{0.9\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{images/graphs/magWarp_OLRants.png}
+        \end{subfigure}
+        \vspace{0.5em}
+        % --- Bottom: OLR ---
+        \begin{subfigure}{0.9\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{images/graphs/magWarp_OLRcmtk.png}
+        \end{subfigure}
+        }{%
+        \caption{Distribution of the largest magnitudes of OLR displacement fields from the ANTs framework (top) and the CMTK framework (bottom).}
+        \label{fig:magWarpOLR}
+    \end{figure}%
+}

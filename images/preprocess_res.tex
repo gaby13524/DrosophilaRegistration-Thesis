@@ -1,0 +1,91 @@
+\newenvironment{prepDiff}{%
+    \begin{figure}[H]
+        % --- Top ---
+        \begin{subfigure}[b]{\textwidth}
+            \centering
+            \includegraphics[width=\textwidth]{images/figures/preprocess/orig_resized.JPG}
+        \end{subfigure}
+        % --- Bottom ---
+        \begin{subfigure}[b]{\textwidth}
+            \centering
+            \includegraphics[width=\textwidth]{"images/figures/preprocess/after pp1.JPG"}
+        \end{subfigure}
+        }{%
+        \caption{Sagittal slice views for CS\_F05 (left), w1118\_M01 (middle), CS\_F01 (right) intensity images that were resized without preprocessing (top), and with preprocessing (bottom).}
+        \label{fig:prepDiff}
+    \end{figure}%
+}
+
+\newenvironment{figF01b4nnunet}{
+    \begin{figure}[H]
+        \centering
+        \includegraphics[height=0.3\textheight]{images/figures/preprocess/CB_F01-afterPreprocess.png}
+        \caption{Resulting image after preprocessing and pre-alignment of CS\_F01, with histogram matching and alignment against JRC2018 (left) and JFRC2010 (right).}
+        \label{fig:F01b4nnunet}
+        }
+        {\end{figure}}
+
+\newenvironment{figM01b4nnunet}{
+    \begin{figure}[H]
+        \centering
+        \includegraphics[height=0.3\textheight]{images/figures/preprocess/CSM01_vs2018left-vs2010right.png}
+        \caption{Resulting image after preprocessing and pre-alignment of CS\_M01, with histogram matching and alignment against JRC2018 (left) and JFRC2010 (right).}
+        \label{fig:M01b4nnunet}
+        }
+        {\end{figure}}
+
+\newenvironment{nnUNetmask}{
+    \begin{figure}[H]
+        \centering
+        \includegraphics[height=0.3\textheight]{images/figures/preprocess/CB_F01-nnUNetMask-used.png}
+        \caption{nnUNet segmentation of CS\_F01, separating the Central Brain and the Optic Lobes.}
+        \label{fig:nnUNetmask}
+        }
+        {\end{figure}
+    \FloatBarrier
+}
+\newenvironment{nnUNetfault}{
+    \begin{figure}[H]
+        \centering
+        \includegraphics[height=0.3\textheight]{images/figures/preprocess/CB_F01-nnUNetMask-emptyslice.png}
+        \caption{Dorsal view of the nnUNet segmentation of CS\_F01, showing the empty slices at the antennal lobe.}
+        \label{fig:nnUNetfault}
+        }
+        {\end{figure}
+    \FloatBarrier
+}
+% TODO: (maybe) reverse the order of the pics below
+\newenvironment{separatedCBcompare}{
+    \begin{figure}[H]
+        \centering
+        \includegraphics[height=0.3\textheight]{images/figures/preprocess/pp1w2010left-pp12018right_actualImg.png}
+        \caption{Dorsal view of the separated Central Brain of CS\_F01 when preprocessing uses the JRC2018 (left) and JRFC2010 (right).}
+        \label{fig:separatedCBcompare}
+        }
+        {\end{figure}
+    \FloatBarrier
+}
+\newenvironment{separatedCBXYplanrotation}{
+    \begin{figure}[H]
+        \centering
+        \includegraphics[height=0.3\textheight]{images/figures/preprocess/CSF01_nnunetSeg.png}
+        \caption{The separated Central Brain of CS\_F01 when rotation into XY plane is allowed.}
+        \label{fig:separatedCBXYplanrotation}
+        }
+        {\end{figure}
+    \FloatBarrier
+}
+
+\newenvironment{initialrefoverlap}{
+    \begin{figure}[H]
+        \centering
+        \includegraphics[height=0.3\textheight]{images/figures/preprocess/initial-overlap.png}
+        \caption{The initial overlap of the Central Brain of CS\_F01 (colored) with the that of JRC2018 (grayscale).}
+        \label{fig:initialrefoverlap}
+        }
+        {\end{figure}
+    \FloatBarrier
+}% see if there's any lamina that's excluded
+
+% show OLL mask for w1118_M01 vs the image where noise n lamina is included 
+

@@ -1,0 +1,41 @@
+The automated registration pipeline developed in this project successfully integrates preprocessing, pre-alignment, initial segmentation using nnUNet, and part-wise registration of the optic lobes and center brain to a reference atlas. The modular design of the pipeline allows for systematic handling of each processing step, ensuring both flexibility and accuracy in the final registration results.
+
+Key findings demonstrate that the combination of pre-alignment and segmentation significantly improves registration quality compared to direct whole-brain registration. The use of nnUNet for initial segmentation of major brain regions enables targeted part-wise registration, enhancing the accuracy of alignment for structures with distinct morphology, such as the optic lobes. These design choices contribute to a robust and reproducible pipeline capable of handling a variety of input datasets.
+
+While the pipeline achieves substantial improvements in registration accuracy and workflow efficiency, certain limitations remain. Registration performance may vary depending on image quality, contrast differences, or structural variability between samples and the reference. The segmentation model is currently limited to specific brain regions, and extending it to other structures may require retraining or additional data. Computational efficiency and scalability are further considerations when processing large datasets.
+
+Despite these challenges, the pipeline represents a meaningful contribution to automated neuroimaging workflows, facilitating reproducible analysis and enabling researchers to focus on downstream analyses rather than manual registration. Its modularity and adaptability also make it suitable for integration with future developments in segmentation and registration methods.
+
+Future work will focus on extending the pipeline’s capabilities, including integration with alternative segmentation models or registration algorithms to handle a broader range of brain structures. Optimizing computational performance and robustness, as well as incorporating multi-modal imaging data, could further enhance overall performance. Expanding the pipeline to other species or more complex anatomical structures is another promising direction, potentially broadening its impact across neuroimaging studies.
+
+
+# Conclusion Chapter Outline
+
+1. **Summary of Objectives and Approach**
+   - Restate the goal of the pipeline.
+   - Brief overview of the steps: preprocessing, pre-alignment, initial segmentation (nnUNet), and part-wise registration.
+
+2. **Key Findings and Achievements**
+   - Performance and effectiveness of the pipeline.
+   - Accuracy of segmentation and registration.
+   - Benefits of modular design (pre-alignment and part-wise registration).
+
+3. **Impact of Design Choices**
+   - Influence of preprocessing and pre-alignment on registration quality.
+   - Role of nnUNet segmentation in facilitating accurate part-wise registration.
+   - Advantages of segmenting optic lobes and center brain separately.
+
+4. **Limitations and Challenges**
+   - Cases where registration may fail or be suboptimal.
+   - Limitations of current segmentation model or reference atlas.
+   - Computational or workflow constraints.
+
+5. **Implications for the Field**
+   - Potential applications of automated registration pipelines.
+   - Contribution to neuroimaging research or other domains.
+
+6. **Future Work and Improvements**
+   - Incorporating alternative segmentation or registration tools.
+   - Extending the pipeline to other brain regions or species.
+   - Optimizing computational efficiency and robustness.
+   - Potential integration with multi-modal imaging data.
