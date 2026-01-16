@@ -20,7 +20,6 @@
 
 \newenvironment{OLprogNCC}{%
     \begin{figure}[H]
-        \centering
         % --- Top: OLL ---
         \begin{subfigure}{0.9\textwidth}
             \centering
@@ -40,18 +39,14 @@
 
 \newenvironment{OLfinalNCC}{%
     \begin{figure}[H]
-        \centering
-        % --- Top: OLL ---
-        \begin{subfigure}{0.9\textwidth}
-            \centering
-            \includegraphics[width=\linewidth]{images/graphs/OLL_violin.png}
-        \end{subfigure}
+
+        \includegraphics[width=\linewidth]{images/graphs/OLL_violin.png}
+
         \vspace{0.5em}
         % --- Bottom: OLR ---
-        \begin{subfigure}{0.9\textwidth}
-            \centering
-            \includegraphics[width=\linewidth]{images/graphs/OLR_violin.png}
-        \end{subfigure}
+
+        \includegraphics[width=\linewidth]{images/graphs/OLR_violin.png}
+
         }{%
         \caption{The distribution of NCC values for both optic lobes (top: OLL, bottom: OLR) and both frameworks (left: ANTs, right: CMTK) after the final registration.}
         \label{fig:OLfinalNCC}
@@ -61,7 +56,7 @@
 \newcommand{\antsAI}{
     \begin{figure}[H]
         \centering
-        \includegraphics[height=0.3\textheight]{images/graphs/antsOL_AI.png}
+        \includegraphics[width=\linewidth]{images/graphs/antsOL_AI.png}
         \caption{Asymmetry index for optic lobe regions after ANTs registration, by strain and sex.}
         \label{fig:antsAI}
     \end{figure}
@@ -70,7 +65,7 @@
 \newcommand{\cmtkAI}{
     \begin{figure}[H]
         \centering
-        \includegraphics[height=0.3\textheight]{images/graphs/cmtkOL_AI.png}
+        \includegraphics[width=\linewidth]{images/graphs/cmtkOL_AI.png}
         \caption{Asymmetry index for optic lobe regions after CMTK registration, by strain and sex.}
         \label{fig:cmtkAI}
     \end{figure}

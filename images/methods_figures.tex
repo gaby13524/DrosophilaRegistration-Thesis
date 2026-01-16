@@ -17,39 +17,44 @@
             \FloatBarrier
         }}
 
-\newenvironment{refOrthoGrid}{
+\newcommand{\planeArtifact}{{
+            \begin{figure}[H]
+                \centering
+                \includegraphics[width=0.55\textwidth]{images/figures/methods/CSF01_volren.JPG}
+                \caption{Volumetric rendering of CS\_F01, showing the thick planar artifact likely due to the cover slip.}
+                \label{fig:planeArtifact}
+            \end{figure}
+            \FloatBarrier
+        }}
+
+\newcommand{\refOrthoGrid}{
     \begin{figure}[H]
         \centering
 
         % --- Top row ---
-        \begin{subfigure}{0.505\textwidth}
+        \begin{subfigure}{0.495\textwidth}
             \centering
-            \includegraphics[height=0.3\textheight]{images/figures/methods/2018orthoslice.JPG}
-            \label{fig:2018slice}
+            \includegraphics[width=\textwidth]{images/figures/methods/2018orthoslice.JPG}
         \end{subfigure}
         \hfill
-        \begin{subfigure}{0.48\textwidth}
+        \begin{subfigure}{0.495\textwidth}
             \centering
-            \includegraphics[height=0.3\textheight]{images/figures/methods/2010orthoslice.JPG}
-            \label{fig:2010slice}
+            \includegraphics[width=\textwidth]{images/figures/methods/2010orthoslice.JPG}
         \end{subfigure}
 
-        \vspace{0.5em} % small vertical gap between rows
+        \vspace{0.2em} % small vertical gap between rows
 
         % --- Bottom row ---
-        \begin{subfigure}{0.5\textwidth}
+        \begin{subfigure}{0.495\textwidth}
             \centering
-            \includegraphics[height=0.3\textheight]{images/figures/methods/2018_labelvolren.JPG}
-            \label{fig:2018label}
+            \includegraphics[width=\textwidth]{images/figures/methods/2018_labelvolren.JPG}
         \end{subfigure}
         \hfill
-        \begin{subfigure}{0.485\textwidth}
+        \begin{subfigure}{0.495\textwidth}
             \centering
-            \includegraphics[height=0.3\textheight]{images/figures/methods/2010_labelvolren.JPG}
-            \label{fig:2010label}
+            \includegraphics[width=\textwidth]{images/figures/methods/2010_labelvolren.JPG}
         \end{subfigure}
 
-        }{
         % --- One global caption ---
         \caption{JRC2018 (left) and JFRC2010 (right) reference brains: midline sagittal slices of intensity images (top) and volumetric renderings of segmentation images (bottom).}
         \label{fig:refOrthoGrid}
@@ -74,42 +79,37 @@
 \newenvironment{sam1Cohort}{
     \begin{figure}[H]
         \centering
-
-        % --- Top row ---
-        \begin{subfigure}{0.29\textwidth}
-            \includegraphics[height=0.3\textheight]{images/figures/methods/CS_F01-OS.JPG}
+        \begin{subfigure}{0.311\textwidth}
+            \includegraphics[width=\textwidth]{images/figures/methods/CS_F01-OS.JPG}
         \end{subfigure}
-        \hfill
-        \begin{subfigure}{0.29\textwidth}
-            \includegraphics[height=0.3\textheight]{images/figures/methods/CS_F05-OS.JPG}
+        \begin{subfigure}{0.311\textwidth}
+            \includegraphics[width=\textwidth]{images/figures/methods/CS_F05-OS.JPG}
         \end{subfigure}
-        \hfill
-        \begin{subfigure}{0.29\textwidth}
-            \includegraphics[height=0.3\textheight]{images/figures/methods/CS_M01-OS.JPG}
+        \begin{subfigure}{0.311\textwidth}
+            \includegraphics[width=\textwidth]{images/figures/methods/CS_M01-OS.JPG}
         \end{subfigure}
-
-        \vspace{0.5em}
-
-        % --- Bottom row ---
-        \begin{subfigure}{0.29\textwidth}
-            \includegraphics[height=0.3\textheight]{images/figures/methods/CS_F01.JPG}
-        \end{subfigure}
-        \hfill
-        \begin{subfigure}{0.29\textwidth}
-            \includegraphics[height=0.3\textheight]{images/figures/methods/CS_F05.JPG}
-        \end{subfigure}
-        \hfill
-        \begin{subfigure}{0.29\textwidth}
-            \includegraphics[height=0.3\textheight]{images/figures/methods/CS_M01.JPG}
-        \end{subfigure}
-
-        % --- Global caption ---
-        \caption{Midline sagittal slices (top) and volumetric renderings (bottom) of the three selected cohorts: CS\_F01, CS\_F05, and CS\_M01.}
+        \caption{Midline sagittal slices of the three selected cohorts, from left to right: CS\_F01, CS\_F05, and CS\_M01.}
         \label{fig:sam1Cohort}
         }{
     \end{figure}
 }
 
+% Appendix
+\newenvironment{sam1CohortVol}{
+    \begin{figure}[H]
+        \centering
+        \includegraphics[height=0.25\textheight]{images/figures/methods/CS_F01.JPG}
+
+        \includegraphics[height=0.25\textheight]{images/figures/methods/CS_F05.JPG}
+
+        \includegraphics[height=0.245\textheight]{images/figures/methods/CS_M01.JPG}
+
+        % --- Global caption ---
+        \caption{Volumetric renderings of the three selected cohorts, from top to bottom: CS\_F01, CS\_F05, and CS\_M01.}
+        \label{fig:sam1CohortVol}
+        }{
+    \end{figure}
+}
 
 \newenvironment{sam2CohortISO}{
     \begin{figure}[H]
@@ -124,28 +124,28 @@
             \includegraphics[height=0.3\textheight]{images/figures/methods/iso1_M01-OS.JPG}
         \end{subfigure}
 
-        \vspace{0.5em}
-
-        % --- Bottom row ---
-        \begin{subfigure}{0.45\textwidth}
-            \includegraphics[height=0.3\textheight]{images/figures/methods/iso1_F01.JPG}
-        \end{subfigure}
-        \hfill
-        \begin{subfigure}{0.45\textwidth}
-            \includegraphics[height=0.3\textheight]{images/figures/methods/iso1_M01.JPG}
-        \end{subfigure}
-
         }{
-        \caption{Midline sagittal slices (top) and volumetric renderings (bottom) of the isogenic line cohorts: iso1\_F01 and iso1\_M01.}
+        \caption{Midline sagittal slices of the isogenic line cohorts: iso1\_F01 (left) and iso1\_M01 (right).}
         \label{fig:sam2CohortISO}
+    \end{figure}
+}
+
+\newenvironment{sam2CohortISOVol}{
+    \begin{figure}[H]
+        \centering
+        \includegraphics[height=0.25\textheight]{images/figures/methods/iso1_F01.JPG}
+        \includegraphics[height=0.25\textheight]{images/figures/methods/iso1_M01.JPG}
+
+        % --- Global caption ---
+        \caption{Volumetric renderings (bottom) of the isogenic line cohorts: iso1\_F01 (left) and iso1\_M01 (right).}
+        \label{fig:sam2CohortISOVol}
+        }{
     \end{figure}
 }
 
 \newenvironment{sam2CohortW1118}{
     \begin{figure}[H]
         \centering
-
-        % --- Top row ---
         \begin{subfigure}{0.45\textwidth}
             \includegraphics[height=0.3\textheight]{images/figures/methods/w1118\_F01-OS.JPG}
         \end{subfigure}
@@ -153,20 +153,19 @@
         \begin{subfigure}{0.45\textwidth}
             \includegraphics[height=0.3\textheight]{images/figures/methods/w1118\_M01-OS.JPG}
         \end{subfigure}
-
-        \vspace{0.5em}
-
-        % --- Bottom row ---
-        \begin{subfigure}{0.45\textwidth}
-            \includegraphics[height=0.3\textheight]{images/figures/methods/w1118\_F01.JPG}
-        \end{subfigure}
-        \hfill
-        \begin{subfigure}{0.45\textwidth}
-            \includegraphics[height=0.3\textheight]{images/figures/methods/w1118\_M01.JPG}
-        \end{subfigure}
-
         }{
-        \caption{Midline sagittal slices (top) and volumetric renderings (bottom) of the isogenic line cohorts: w1118\_F01 and w1118\_M01.}
+        \caption{Midline sagittal slices of the isogenic line cohorts: w1118\_F01 (left) and w1118\_M01 (right).}
         \label{fig:sam2CohortW1118}
+    \end{figure}
+}
+
+\newenvironment{sam2CohortW1118Vol}{
+    \begin{figure}[H]
+        \centering
+        \includegraphics[height=0.25\textheight]{images/figures/methods/w1118\_F01.JPG}
+        \includegraphics[height=0.24\textheight]{images/figures/methods/w1118\_M01.JPG}
+        }{
+        \caption{Volumetric renderings of the isogenic line cohorts: w1118\_F01 (top) and w1118\_M01 (bottom).}
+        \label{fig:sam2CohortW1118Vol}
     \end{figure}
 }

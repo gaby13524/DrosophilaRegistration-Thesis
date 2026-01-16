@@ -1,0 +1,52 @@
+\section{Additional Images}
+\subsection{Raw Images of Cohort}
+
+\begin{sam1CohortVol}
+\end{sam1CohortVol}
+
+\begin{sam2CohortISOVol}
+\end{sam2CohortISOVol}
+
+\begin{sam2CohortW1118Vol}
+\end{sam2CohortW1118Vol}
+
+% \section{Algorithms and Metrics}
+% \subsection{Normalized Cross-Correlation (NCC)}
+% Normalized Cross-Correlation (NCC) is a similarity metric used in this work to assess the warp registration quality. The mathematical formulation of the NCC is the same as the Pearson correlation coefficient $r$, which, between two variables $X$ and $Y$, is defined as:
+% \[
+%     r = \frac{\sum_{i=1}^{n} (x_i - \bar{x})(y_i - \bar{y})}
+%     {\sqrt{\sum_{i=1}^{n} (x_i - \bar{x})^2} \sqrt{\sum_{i=1}^{n} (y_i - \bar{y})^2}}
+% \]
+
+% where:
+% \begin{itemize}
+%     \item $x_i, y_i$ are the paired data values (e.g., signal intensities, pixel values),
+%     \item $\bar{x}$ is the mean of $X$,
+%     \item $\bar{y}$ is the mean of $Y$,
+%     \item $n$ is the number of observations.
+% \end{itemize}
+
+% The Pearson correlation coefficient measures the linear correlation between two datasets, but in the context of image registration, NCC quantifies the similarity between two image patches (one from the reference and one from the moving image at the same coordinates) by comparing their intensity values. The NCC metric thus requires a parameter that defines the size of the local patches, referred to as the radius or window size. In ANTs, this patch is defined as a cube with edge length of $2 \times radius + 1$ voxels with a default radius value of 4 voxels. As for CMTK, the value is computed globally. The NCC value ranges from -1 to 1, where 1 indicates perfect positive correlation (i.e., the images are identical in the local region), -1 indicates perfect negative correlation (i.e., the images are inversely related), and 0 indicates no correlation.
+
+% \subsection{Normalized Mutual Information (NMI)}
+
+% Another commonly used form of Normalized Mutual Information (NMI) is the \textbf{ratio variant},
+% defined as:
+
+% \[
+%     \text{NMI}_{\text{ratio}}(X, Y) = \frac{I(X;Y)}{\tfrac{1}{2}\big(H(X) + H(Y)\big)}
+% \]
+
+% where:
+% \begin{itemize}
+%     \item $I(X;Y)$ is the mutual information between $X$ and $Y$,
+%     \item $H(X)$ and $H(Y)$ are the entropies of $X$ and $Y$.
+% \end{itemize}
+
+% \subsubsubsection{Properties}
+% \begin{itemize}
+%     \item $\text{NMI}_{\text{ratio}}(X,Y) \geq 0$.
+%     \item $\text{NMI}_{\text{ratio}}(X,Y) = 0$ if and only if $X$ and $Y$ are independent.
+%     \item The minimum value is $0$, but the maximum is \textbf{unbounded}
+%           (values can exceed $1$ when $I(X;Y)$ is larger than $\tfrac{1}{2}(H(X)+H(Y))$).
+% \end{itemize}

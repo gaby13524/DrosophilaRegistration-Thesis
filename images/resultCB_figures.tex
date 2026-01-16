@@ -1,11 +1,20 @@
 \newcommand{\paramABcomparison}{
     \begin{figure}[H]
         \centering
-        \includegraphics[height=0.3\textheight]{"images/figures/CB/paramA_left_vs_paramB_right.JPG"}
+        \includegraphics[height=0.17\textheight]{"images/figures/CB/paramA_left_vs_paramB_right.JPG"}
         \caption{Label result for the Central Brain of CS\_F01, parameter set A (left) and parameter set B (right).}
         \label{fig:paramABcomparison}
     \end{figure}
 }
+
+\newenvironment{CSF01affine}{
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.6\textwidth]{images/figures/CB/affine_compare.png}
+        \caption{Affine result for the Central Brain of CS\_F01 (top), and w1118\_F01 (bottom). Left: rigid; Right: affine.}
+        \label{fig:CSF01affine}
+        }
+        {\end{figure}}
 
 \newenvironment{CSF01regResults}{
     \begin{figure}[H]

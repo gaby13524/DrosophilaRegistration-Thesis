@@ -1,36 +1,34 @@
-\input{images/resultCB_figures.tex}
-\input{images/resultOL_figures.tex}
-\input{images/preprocess_res.tex}
-\input{images/dfield.tex}
-\input{images/graphs.tex}
-
-\subsection{Pipeline Overview}
-\subsubsection{Preprocessing and Pre-alignment}
+\section{Pipeline Overview}
+\subsection{Preprocessing and Pre-alignment}
 The pipeline begins with preprocessing steps to enhance image quality and standardize the data. These steps include downsampling, median blurring for noise reduction, intensity normalization, CLAHE to improve contrast, and histogram matching to the reference. Following preprocessing, a rigid pre-alignment is performed using certain checkpoints and a restricted rigid registration to avoid deep local minima caused by the brain's symmetry and to roughly orient the samples in a common space. The reference used in this step is the JFRC2010.
 
-\subsubsection{Segmentation with nnUNet}
+\subsection{Segmentation with nnUNet}
 The nnUNet framework is employed for segmentation of the central brain (CB) and the optic lobes (OL). The resulting segmentations were then cleaned using morphological operations to close small gaps and exclude false positives. For the optic lobes, these segmentations are separated into left and right (OLL and OLR, respectively). These masks are then applied to the original image so the lobes can be registered separately.
 
-\subsubsection{Registration and Analysis}
+\subsection{Registration and Analysis}
 The registration process for the CB is performed with ANTs in two steps: affine and warp; for the OL it is performed in three steps: rigid, affine, and warp. Each step is optimized separately to ensure the best possible alignment before using the inverse transformation to map labels from the reference space into the sample space. These labels are then upsampled so that the correct volumes can be gathered into a single CSV file for analysis.
 
-\subsection{Results}
-\subsubsection{Preprocessing Effects and Segmentation Quality}
+\section{Results}
+\subsection{Preprocessing Effects and Segmentation Quality}
 The effects of preprocessing were examined to demonstrate the reasoning behind the chosen methods, especially with using JFRC2010 as the reference in this step and heavily restricting the registration parameters.
+
+\begin{prepDiff}
+\end{prepDiff}
+
+Figure \ref{fig:prepDiff} shows the effects of preprocessing, using the JFRC2010 reference on the raw samples(shown here after downsampling by the same factor and padding). It can be seen that the background noise is reduced and that the general contrast inside the image is improved for samples CS\_F01 and CS\_F05. This is the general case for the the images in the cohort except for w1118\_M01. Specifically for this sample, the contrast is improved, but the image quality does not reach the same standard as the others, leading to varying results in the subsequent steps.
+
 
 \begin{figF01b4nnunet}
 \end{figF01b4nnunet}
 
-The figure above demonstrates the effects of histogram matching on most of the samples. The image on the left, matched to JRC2018, retains more of the surrounding noise and generally has softer boundaries compared to the image on the right, matched to JFRC2010, where the lines are not as sharply defined. Upon visual inspection, this is generally observed with a few exceptions, such as for CS\_M05.
+Figure \ref{fig:prepDiff} demonstrates the effects of histogram matching on most of the samples. The image on the left, matched to JRC2018, retains more of the surrounding noise and generally has softer boundaries compared to the image on the right, matched to JFRC2010, where the lines are not as sharply defined. Upon visual inspection, this is generally observed with a few exceptions, such as CS\_M05.
 
 \begin{figM01b4nnunet}
 \end{figM01b4nnunet}
 
-The sample shown in the figure above, which seems to have comparable contrast to CS\_F01 when matched with JRC2018, appears to lose internal details after histogram matching with JFRC2010 due to harsher contrast.
+The sample shown in Figure \ref{fig:M01b4nnunet}, which seems to have comparable contrast to CS\_F01 when matched with JRC2018, appears to lose internal details after histogram matching with JFRC2010 due to harsher contrast. Note that histogram matching to the JRC2018 template results in a larger intensity range, 24,792.902 in this example, whereas JFRC2010 is capped at 255.
 
-Note that histogram matching to the JRC2018 template results in a larger intensity range (24,792.902 in this example, and potentially up to 65,536 since JRC2018 is a 16-bit image), whereas JFRC2010 is capped at 255.
-
-In all of these cases, the images appear centered and roughly aligned with the template. They display the correct orientation, especially in the Y and Z directions; the images are often stuck at a local minimum due to the prominent symmetry in the X direction (mirrored across the YZ plane).
+The images appear centered and roughly aligned with the template. They display the correct orientation, especially in the y-and z-directions, although they are not at the same origin. The image aligned against the JR2018 was moved further in the z-direction, and thus a screenshot made at the midline shows a more anterior slice in the image on the left.
 
 \begin{nnUNetmask}
 \end{nnUNetmask}
@@ -42,17 +40,17 @@ The segmentation step processes all preprocessed images and outputs the masks sh
 \begin{separatedCBcompare}
 \end{separatedCBcompare}
 
-The results after processing are shown above for the CB. These are renderings of the segmented CB of CS\_F01 displayed with a solid color. In both images, the gaps at the antennal lobes are generally filled, although they still leave behind cascading plane structures that defy the natural shape of the brain. In these images, the effects of using a different reference present themselves again.
+The results after processing are shown in Figure \ref{fig:separatedCBcompare} for the CB. These are renderings of the segmented CB of CS\_F01 displayed with a solid color. In both images, the gaps at the antennal lobes are generally filled, although they still leave behind cascading plane structures that defy the natural shape of the brain. In these images, the effects of using a different reference present themselves again.
 % TODO: (maybe) adjust this below if the images are reversed
-The image on the left, using JFRC2010 as the reference, allows the noise in the posterior side to be removed, yielding a cleaner segmentation that is not seen with the image on the right. Nonetheless, these artifacts should not affect the registration.
+The image on the left, using JFRC2010 as the reference, allows the noise in the posterior side to be removed, yielding a cleaner segmentation that is not seen with the image on the right. Nonetheless, these artifacts should not affect the registration as the planes would capture low-intensity noise and is drastically too flat for alignment to the template to be accounted for.
 
 \begin{separatedCBXYplanrotation}
 \end{separatedCBXYplanrotation}
 
-More salient artifacts can be generated by nnUNet, depending on the treatment applied to the image. A striking example is shown in Figure \ref{fig:separatedCBXYplanrotation}, which occurs when the image is allowed to rotate into the XY plane. The segmentation in this case is clearly incorrect, with a significant portion of the left optic lobe included in the CB mask. This poses a challenge in registering both the CB and the OLL, especially since the two separated parts of the OLL would not be connected and one part might be removed during mask cleaning for the OLL.
+More salient artifacts can be generated by nnUNet, depending on the treatment applied to the image. A striking example is shown in Figure \ref{fig:separatedCBXYplanrotation}, which occurs when the image is allowed to rotate into the xy-plane. The segmentation in this case is clearly incorrect, with a significant portion of the left optic lobe included in the CB mask. This poses a challenge in registering both the CB and the OLL, especially since the two separated parts of the OLL would not be connected and one part might be removed during mask cleaning for the OLL.
 
 
-\subsubsection{Qualitative Registration Results}
+\subsection{Qualitative Registration Results}
 The quality of registration was first evaluated qualitatively by visually comparing the aligned brain samples to the chosen template. This evaluation addresses the quality of the registration process applied to the pre-alignment and segmentation results described above. Assessment focused on whether major anatomical regions appeared properly aligned and whether the overall morphology of the brains was preserved after transformation. Since the optic lobes (OL) and central brain (CB) were registered separately using distinct parameter sets, their results were evaluated independently.
 
 The inverse-propagated labels resulting from these transformations were visually inspected to verify that key anatomical landmarks and regions of interest were accurately transferred from the template back onto the individual samples. This verification is important because registration should preserve biologically relevant structures; successful inverse propagation indicates that the registration has produced an accurate mapping between the images.
@@ -60,30 +58,32 @@ The inverse-propagated labels resulting from these transformations were visually
 Finally, for one representative sample, the displacement vector field was visualized to illustrate the magnitude and direction of local deformations introduced during registration. This visualization provides an intuitive sense of how different brain regions are warped to achieve alignment, highlighting areas where larger corrections were required and confirming that the transformations remained smooth and biologically plausible.
 
 
-\subsubsubsection{Central Brain}
+\subsubsection{Central Brain}
 
 Following the preprocessing and segmentation steps, the central brain (CB) samples were registered to a common template in two steps: affine and warp. In order to increase the chances of producing a better warp alignment, the affine step was inspected and optimized first to ensure the best possible alignment without local adjustments. The subsequent warp registration was performed using two distinct parameter sets, referred to as parameter set A (param A) and parameter set B (param B). Results from param A revealed limitations in handling challenging samples, particularly CS\_F05, highlighting the need to include this sample in the cohort and to improve warp generalization. Subsequent registration with param B addressed these issues, demonstrating improved robustness and more accurate alignment across all samples.
 
-\subsubsubsubsection{Affine}
+\subsubsubsection{Affine}
 Due to the restrictions placed on the rigid pre-alignment step, a good affine alignment is a requirement for a successful warp registration. Here the separated CB, which should already occupy the correct rough orientation of the template, can be moved or rotated without restrictions, and additionally scaled or sheared to better fit the template. The affine registration was performed using the same parameters for all samples, and some of the representative results can be visually inspected below.
 
-% TODO: add the images here CSF01affine
-% image CS_F01_affine
-As seen in Figure \ref{fig:CSF01affine}, the affine registration for sample CS\_F01 effectively aligned the overall orientation and position of the brain. The effects of shearing are not evident in this example, but the different scaling in X and Y directions, as well as adjustments in Z positioning, can be observed. The internal structures have low intensities and are not well defined, so the alignment quality cannot be assessed. It can also be seen that the lateral horns protrude from the structure, whereas the reference at the same slice does not yet show that side of the lateral horn. However, this is expected for a global alignment since it cannot account for local deformations.
+\begin{CSF01affine}
+\end{CSF01affine}
 
-For sample w1118\_F01, the transformation is more evident: the brain is heavily rescaled to fit the template. Repositioning in Z is apparent in this sample, especially because the internal structures are better defined. A significant degree of shearing can be observed, compensating for deformation on the right side of the brain. This shearing also seems to make the overall result appear slightly skewed with respect to the original orientation and its reference.
+As seen in Figure \ref{fig:CSF01affine}, the affine registration for sample CS\_F01 effectively aligned the overall orientation and position of the brain. The effects of shearing are not evident in this example, but the different scaling in x- and y-directions, as well as adjustments in z-positioning, can be observed. The internal structures have low intensities and are not well defined, so the alignment quality cannot be assessed. It can also be seen that the lateral horns protrude from the structure, whereas the reference at the same slice does not yet show that side of the lateral horn. However, this is expected for a global alignment since it cannot account for local deformations.
 
-The affine registration roughly performs similarly across all the samples, hence the only two examples above. For highly asymmetrical brains, which is often the case with inbred lines, the skewed appearance often occurs due to the shearing effect. Repositioning in Z is also commonly observed; this could be due to rotation into the XY-plane, which is hard to visually determine from the 2D slices, or due to repositioning due to the difference in CB's center of mass with respect to the whole brain. It is also important to note that since affine is a global transformation, low intensity and individual artifacts inside the central brain cannot be corrected, nor can it correct local deformations on the surface boundaries.
+For sample w1118\_F01, the transformation is more evident: the brain is heavily rescaled to fit the template. Repositioning in z-direction is apparent in this sample, especially because the internal structures are better defined. A significant degree of shearing can be observed, compensating for deformation on the right side of the brain. This shearing also seems to make the overall result appear slightly skewed with respect to the original orientation and its reference.
 
-\subsubsubsubsection{Parameter set A}
+The affine registration roughly performs similarly across all the samples, hence the only two examples above. For highly asymmetrical brains, which is often the case with inbred lines, the skewed appearance often occurs due to the shearing effect. Repositioning in z-direction is also commonly observed; this could be due to rotation into the xy-plane, which is hard to visually determine from the 2D slices, or due to repositioning due to the difference in CB's center of mass with respect to the whole brain. It is also important to note that since affine is a global transformation, low intensity and individual artifacts inside the central brain cannot be corrected, nor can it correct local deformations on the surface boundaries.
+
+\subsubsubsection{Parameter set A}
 % let's only talk about CS_F01 and CS_F05 here and just breeze thru, no need to get into details
 The parameter tuning for registration was primarily optimized based on CS\_F01, as it was the first sample processed and served as a reference for subsequent registrations. This resulted in parameter set A (param A), as described in the methods, which was rejected due to its inability to generalize well to other samples. Figure \ref{fig:paramABcomparison} illustrates this.
 
 This image is taken at the same slice, overlaid on the CB image of the sample. The left side shows the result of param A, where the left part of the subesophageal ganglion (SEG) is pushed to the right, crossing the visible midline and leaving a gap between the actual object boundary and that of the label. The right side shows the result of param B, which demonstrates that a more grounded segmentation through registration is possible. The SEG adheres to the visible object boundaries and appears comparable to a manual segmentation.
 
+\paramABcomparison
 % TODO: (maybe) we can add the other comparison for iso1_F01 to open the case where param A is somehow still robust for really distorted image
 
-\subsubsubsubsection{Parameter set B}
+\subsubsubsection{Parameter set B}
 Because parameter set A proved inadequate for CS\_F05, as shown in Figure \ref{fig:CSF05regResults}, a second parameter set (param B) was optimized specifically for this sample. This resulted in improved registration fit and label accuracy upon visual inspection as represented by the cohort below.
 % similar to param A, some combination resulted in similar results upon visual inspection, where it is sometimes unclear which result is better. Param B was also chosen based on the subjective best fit of the back-propagated labeling.
 
@@ -98,7 +98,7 @@ Because parameter set A proved inadequate for CS\_F05, as shown in Figure \ref{f
 
 For this parameter, the results for CS\_F01 are shown in Figure \ref{fig:CSF01regResults}. It can be seen here that the protruding Lateral horn from the affine step is not properly aligned to the template, and despite the low intensity inside the brain, the similar structures in the reference brain can be identified in the registered brain as well.
 
-The back-propagated labels shown in Figure \ref{fig:CSF01label} contain many labels of small regions that are difficult to identify with certainty, but it can be seen the large salient features are appropriately aligned with some deviation in the left mushroom body lobe (MB-LB). In some regions it may also violate some lines, such as parts of the anterior optic tubercle (AOTU) here being slightly displaced into empty space or on the right slightly into the mushroom body. Due to the three-dimensional continuity effect and the image resolution, the transition from antennal lobe (AL) to the lateral accessory lobe (LAL), posterior ventrolateral protocerebrum (PVLP), AOTU, and posterior lateral protocerebrum (PLP) is quite hard to distinguish. In this sample, the internal structures may appear too early in the slice and encroach into the AL region. This is difficult to confirm without ground-truth labeling and often occurs in other samples as well.
+The back-propagated labels shown in Figure \ref{fig:CSF01label} contain many labels of small regions that are difficult to identify with certainty, but it can be seen that the large salient features are appropriately aligned with some deviation in the left mushroom body lobe (MB-LB). In some regions it may also violate some lines, such as parts of the anterior optic tubercle (AOTU) here being slightly displaced into empty space or on the right slightly into the mushroom body. Due to the three-dimensional continuity effect and the image resolution, the transition from antennal lobe (AL) to the lateral accessory lobe (LAL), posterior ventrolateral protocerebrum (PVLP), AOTU, and posterior lateral protocerebrum (PLP) is quite hard to distinguish. In this sample, the internal structures may appear too early in the slice and encroach into the AL region. This is difficult to confirm without ground-truth labeling and often occurs in other samples as well.
 
 % TODO: (maybe) show the artifact also getting warped
 
@@ -118,7 +118,7 @@ The back-propagated labels in Figure \ref{fig:CSF05label} also demonstrate a goo
 
 CS\_M01, being of drastically inferior image quality, presented a significant challenge in assessing the registration quality. Most of the inside structures do not show, making it hard to evaluate the registration accuracy. However, as shown in Figure \ref{fig:CSM01regResults}, the overall shape and outer boundaries of the brain appear to be reasonably well aligned with the template, suggesting that the registration process was at least partially successful. The fan-shaped body (FB) and the mushroom body peduncle (MB-P) seem to be reasonably well-aligned, but the rest of the insides seem hollow.
 
-Consequently, the resulting labels, as shown in Figure \ref{fig:CSM01label}, seem to correctly identify structures when they are obvious, such as the ellipsoid body (EB), the parts of the mushroom body (MB), and the SEG. the MB-LB may seem to be falsely identified, but this is again likely due to the three-dimensional continuity effect where it is simply a residual from the preceding slice.
+Consequently, the resulting labels, as shown in Figure \ref{fig:CSM01label}, seem to correctly identify structures when they are obvious, such as the ellipsoid body (EB), the parts of the mushroom body (MB), and the SEG. The MB-LB may seem to be falsely identified, but this is again likely due to the three-dimensional continuity effect where it is simply a residual from the preceding slice.
 
 \begin{isoOneF01regResults}
 \end{isoOneF01regResults}
@@ -126,12 +126,12 @@ Consequently, the resulting labels, as shown in Figure \ref{fig:CSM01label}, see
 \end{isoOneF01label1}
 
 % TODO: (maybe, check) in methods, talk abt iso1 missing the ML LB?
-In contrast to CS\_M01, the internal structures of iso1\_F01 do not appear hollow. However, the boundaries between adjacent structures are poorly defined. The resolution seems very slightly worse after the affine step, and the sample appears moderately stretched after the warp, although the deformation does not appear extreme. The overall shape and the distinguishable structures inside the brain seem to match the template well.
+In contrast to CS\_M01, the internal structures of iso1\_F01 do not appear hollow. However, the boundaries between adjacent structures are poorly defined. The resolution seems slightly worse after the affine step, and the sample appears moderately stretched after the warp, although the deformation does not appear extreme. The overall shape and the distinguishable structures inside the brain seem to match the template well.
 
 \begin{isoOneF01label2}
 \end{isoOneF01label2}
 
-In Figure \ref{fig:isoOneF01label1}, the separation of major structures seems well preserved and represents the underlying anatomy relatively accurately, even with the enlargement of the right side of the brain. Yet as it approaches the anterior side, as depicted in Figure \ref{fig:isoOneF01label2}, the labelling gradually becomes inaccurate. The missing part of the left MB-LB was falsely added into the label map and to areas that should belong to other structures. It is also visible here that the existing right MB-LB was misidentified. This is the case for both parameter sets, which interestingly produced similar results and failed in the same way despite the striking deviations from the template.
+In Figure \ref{fig:isoOneF01label1}, the separation of major structures seems well preserved and represents the underlying anatomy relatively accurately, even with the enlargement of the right side of the brain. Yet as it approaches the anterior side, as depicted in Figure \ref{fig:isoOneF01label2}, the labelling gradually becomes inaccurate. The missing part of the left alpha and alpha prime mushroom lobe () was falsely added into the label map and to areas that should belong to other structures. It is also visible here that the existing right MB-LB was misidentified. This is the case for both parameter sets, which interestingly produced similar results and failed in the same way despite the striking deviations from the template.
 
 \begin{isoOneM01regResults}
 \end{isoOneM01regResults}
@@ -157,17 +157,17 @@ The registration results for w1118\_F01, as shown in Figure \ref{fig:w1118F01reg
 Among the cohort, the resolution of w1118\_M01 is comparatively lower. Similar to iso1\_F01, the boundaries between adjacent structures appear fuzzy, except here for the hollow pit at the center. It seems that the resulting nnUNet segmentation also captured the surrounding noise of similar intensity. As shown in Figure \ref{fig:w1118M01regResults}, the thin layer of captured noise is integrated into the registration, although the overall registration seems to be successful: the matching internal structures are identifiable and the overall shape corresponds well to the template. The resulting labels in Figure \ref{fig:w1118M01label} appear to correctly identify the internal structures, but the thin layer of noise is falsely incorporated into the regions at the surface. This adds inaccuracies to the sizes of the outer regions that are not present in the interior.
 
 
-\subsubsubsection{Optic Lobes}
+\subsubsection{Optic Lobes}
 The registration for the left and right optic lobes (OL) was performed separately in three steps: rigid, affine, and warp. Parameter optimization was carried out across the full registration pipeline for each framework (ANTs and CMTK), with the final choice of parameters based on visual inspection of registration quality across all samples.
 
-\subsubsubsubsection{Rigid and Affine}
+\subsubsubsection{Rigid and Affine}
 The performance of the rigid and affine registrations shows little variance between CMTK and ANTs. Since the general shape tends to vary much more than that of the CB, with apparent differences in size and shape, the rigid registration outcomes generally do not show striking improvements. The affine registration, on the other hand, applies evident modifications to the samples so that the general shapes match.
 % ANTs can be seen to produce slightly slightly better alignment at the boundaries than CMTK.
 % TODO: (maybe) get 1 example of the affine result here 
 
 As global transformations, neither affine nor rigid registration can accurately align the lines separating the medulla (MED), lobula (LO), and lobula plate (LOP) with the template. These will be addressed in the warp step.
 
-\subsubsubsubsection{Warp}
+\subsubsubsection{Warp}
 The warp results from both frameworks produce distinctly different outcomes, yet it remains difficult to determine which is better. The results for both frameworks are shown below for each sample, with the left optic lobe (OLL) on top and the right optic lobe (OLR) at the bottom. All the images are taken at slice 160 unless otherwise specified.
 % TODO: get the affine and warp result
 \begin{OLFigCSF01}
@@ -184,7 +184,19 @@ The results for both optic lobes from both frameworks seem comparable here for s
 \begin{CSF05laminaExclusion}
 \end{CSF05laminaExclusion}
 
-The nnUNet segmentation for CS\_F05 failed to correctly exclude the lamina on the right optic lobe. However, Figure \ref{fig:CSF05laminaExclusion} shows that both frameworks successfully excluded the lamina.
+The nnUNet segmentation for CS\_F05 failed to correctly exclude the lamina on the right optic lobe. However, Figure \ref{fig:CSF05laminaExclusion} shows the registration was able to mitigate this, with both frameworks successfully excluding the lamina.
+
+\begin{CSF05laminaEX3Dcomp1}
+\end{CSF05laminaEX3Dcomp1}
+\begin{CSF05laminaEX3Dcomp3}
+\end{CSF05laminaEX3Dcomp3}
+
+Figure \ref{fig:CSF05laminaEX3Dcomp1} then displays the 3D rendering of the OLL segmentation from both frameworks, showing the differences between the two. CMTK produced a smoother, round medulla while ANTs show a large concavity where the lamina is attached to. To examine the correctness, Figure \ref{fig:CSF05laminaX3Dcomp3} shows the overlap of the unregistered OLR and the ANTs segmentation. It is visually difficult to inspect but at the base of the lamina connection it seems that there is a part of the medulla that is not accounted for. Note that the the acessory medulla is almost arbitrarily placed, with no clear structure in the sample that can be identified as that.
+
+\begin{CSF05laminaEX3Dcomp2}
+\end{CSF05laminaEX3Dcomp2}
+
+It should also be noted that although the separation between the lobula and lobula plate (LO-LOP separation) does not seem to adhere to the visible line that looks like the separation. Yet upon 3D inspection, as shown in Figure \ref{fig:CSF05laminaEX3Dcomp2}, the boundaries defined by ANTs seem to be consistent with the shape of the OLR. This may imply that the visual assessment suffers certain bias due to the three-dimensional continuity effect.
 % TODO: (maybe) if we need more length: maybe show the 3D rendering of the lamina exclusion 
 
 \begin{OLFigCSM01}
@@ -197,7 +209,7 @@ In contrast to the central brain segmentation, the segmentation for the optic lo
 \begin{OLFigISO1F01}
 \end{OLFigISO1F01}
 
-The optic lobes of iso1\_F01 exhibit drastic asymmetry, with the right side being significantly elongated and squished. The intensity also tend to fade slightly towards the center of LOP and between LOP and LO, as seen in Figure \ref{fig:isoOneF01OLLunlabeled}, influencing the presence of holes in the segmentation result. This is especially evident in the segmentation by CMTK. For both optic lobes, the line separation between the lobula plate and the lobula is not identified correctly by any framework. CMTK seems to create a tighter segmentation for the OLR, although it also tries to create a smoother boundary on the exterior side of the medulla, which is inaccurate. In the OLL, the lobula and lobula plate separation by CMTK seems to be more consistent with the actual line than ANTs.
+The optic lobes of iso1\_F01 exhibit drastic asymmetry, with the right side being significantly elongated and squished. The intensity also tend to fade slightly towards the center of LOP and between LOP and LO, as seen in Figure \ref{fig:isoOneF01OLLunlabeled}, influencing the presence of holes in the segmentation result. This is especially evident in the segmentation by CMTK. For both optic lobes, the line separation between the lobula plate and the lobula is not identified correctly by any framework. CMTK seems to create a tighter segmentation for the OLR, although it also tries to create a smoother boundary on the exterior side of the medulla, which is inaccurate. In the OLL, the LO-LOP plate separation by CMTK seems to be more consistent with the actual line than ANTs.
 
 
 \begin{OLFigISO1M01}
@@ -212,7 +224,7 @@ As for the OLR, the inaccurate smoothing of medulla's exterior side and low inte
 
 \begin{OLFigW1118F01}
 \end{OLFigW1118F01}
-The optic lobes of w1118\_F01 appear to be well segmented by both frameworks, with the medulla being correctly separated from the lobula and lobula plate. The separation between the lobula and lobula plate (later referred to as LO-LOP separation), as with the other samples is also incorrectly defined here, although the boundary of the combined structure (later referred to as LO-LOP) is correct. The outer boundaries of the whole structure also seem to be fairly accurate, with CMTK again slightly enveloping the medulla, and in this case slightly overshooting the boundaries of the LO-LOP in the right optic lobe.
+The optic lobes of w1118\_F01 appear to be well segmented by both frameworks, with the medulla being correctly separated from the lobula and lobula plate. The LO-LOP separation is also incorrectly defined here, although the boundary of the combined structure (later referred to as LO-LOP) is correct. The outer boundaries of the whole structure also seem to be fairly accurate, with CMTK again slightly enveloping the medulla, and in this case slightly overshooting the boundaries of the LO-LOP in the right optic lobe.
 
 
 \begin{OLFigW1118M01}
@@ -228,15 +240,15 @@ On the contrary, the right optic lobe of w1118\_M01 is poorly segmented by both 
 
 Overall, ANTs can be seen to produce smoother boundaries that enclose the structures more tightly, whereas CMTK tends to produce more ragged, sloppy edges. However, in terms of accuracy, the results from CMTK seem to be more robust against different sample artifacts. Alas, image quality and presence of unexpected structures are likely to compromise the results. CMTK registration seems to be more sensitive to lower intensities inside the structures and ANTs seem to be more sensitive to noise. At times, the presence of lamina can be correctly identified by the frameworks, but this is generally not anticipated in the context of registration.
 
-\subsubsubsection{Displacement Vector Field Visualization}
+\subsubsection{Displacement Vector Field Visualization}
 To provide an intuitive sense of how different brain regions are warped to achieve alignment, the displacement vectors of the warp transformation were visualized using Amira. The ANTs registration of CS\_F01 was chosen for this purpose, as it represents a typical case with moderate deformation and the CB was not registered using CMTK.
 
 \begin{dfieldOS}
 \end{dfieldOS}
 
-In Figure \ref{fig:dfieldOS}, the displacement vector field is visualized in the sagittal slice, which displays the most prominent deformations. The colors represent the intensity image of the affine-registered sample, which seems to align well with the template, although it is slightly larger. Interestingly, the arrows seem to point outwards for both OL and CB, which may imply that the sample image is further stretched, despite being the displacement vectors of the forward transform.
+In Figure \ref{fig:dfieldOS}, the displacement vector field of CS\_F01 resulting from ANTs registration is visualized in the sagittal slice, which displays the most prominent deformations. The colors represent the intensity image of the affine-registered sample, which seems to align well with the template, although it is slightly larger. Interestingly, the arrows seem to point outwards for both OL and CB, which may imply that the sample image is further stretched, despite being the displacement vectors of the forward transform. This is counter-intuitive since the affine result is already wider than the reference. Figure \ref{fig:dfieldvolren} below futher shows that this stretching effect is not caused by the attempt to displace to a wider area in front or behind the current slice. This figure shows that since the boundary at the current slice is at one of the widest points of the brain, like a local maximum, where if the point at the boundary is to be moved forward or backward it should not move further outwards. This suggests that the arrows are likely pointing towards the opposite direction of the actual displacement.
 
-Another interesting observation is that the arrows are not scaled correctly. With both the images and the vectors scaled to have the voxel spacing of 1, the largest magnitude of the vector should be around 10 pixels. The arrows shown may not capture the proportion accurately considering that the image width is around 512 pixels.
+Note that for visualization, the arrows are not scaled to improve visibility. The actual largest magnitude of the vector for this sample should be around 10 pixels, while the image width is around 512 pixels to put into proportion.
 
 % TODO: crop the sides of this lmao it looks horrible
 \begin{dfieldvolren}
@@ -244,16 +256,16 @@ Another interesting observation is that the arrows are not scaled correctly. Wit
 
 To better visualize the three-dimensional nature of the displacement vector field, a coronal view was taken with the volume rendering of the image, as shown in Figure \ref{fig:dfieldvolren}. It simply shows the areas to which the voxels from the source plane move; an assumption of the general vector field can be assumed from just this view, although a more accurate requires a 3D viewer or a video.
 
-\subsubsection{Quantitative Registration Results}
+\subsection{Quantitative Registration Results}
 % TODO: change this?
-The quality of registration can be evaluated using the resulting metric of the registration algorithm. For affine (coupled with rigid for the Optic Lobes), this is the mutual information (MI) between the fixed and moving images, and for warp, it is the normalized cross-correlation (CC). These metrics provide a quantitative measure of how well the images are aligned after registration, with higher values indicating better alignment.
+The quality of registration can be evaluated using the resulting metric of the registration algorithm. For affine registration (coupled with rigid for the Optic Lobes), this is the mutual information (MI) between the fixed and moving images, and for warp, it is the normalized cross-correlation (CC). These metrics provide a quantitative measure of how well the images are aligned after registration, with higher values indicating better alignment.
 
-\subsubsubsection{Central Brain}
+\subsubsection{Central Brain}
 Since param A was discarded, Figure \ref{fig:CBprog} illustrates the progression of both NMI and NCC values for each sample for param B only. This is done because NMI was used as the pre-alignment and affine metric, while NCC was used for the warp registration; both values are computed from the resulting images after each step and are displayed here for comparison. Note that 'rigid' refers to the first restricted pre-alignment before the segmentation, also representing the state before the bulk of the registrations.
 
 \CBprog
 
-First, note that the two metrics have different ranges: NMI starts between 1.170 and 1.220 and increases to between 1.300 and 1.350, whereas NCC starts from a broader range of 0.55 to 0.73 and rises to around 0.90. The samples, particularly the iso strain, are differentiated more clearly by NMI than by NCC, especially after the affine registration. Different trends are also exhibited by the two metrics: NCC improves largely after the affine step and only slightly after the warp, whereas NMI increases more gradually, with a slightly larger jump observed after the warp. Because NMI and NCC measure different aspects of similarity, NCC was chosen for further analysis because it is more sensitive to noise and takes intensity variations into account, which is consistent with the aim of analyzing the refined adjustments applied to the samples.
+First, note that the two metrics have different ranges: NMI starts between 1.170 and 1.220 and increases to between 1.300 and 1.350, whereas NCC starts from a broader range of 0.55 to 0.73 and rises to around 0.90. The comparison of the different metrics throughout the registration steps was initially done because NMI is the metric used for all the steps before the warp step and NCC is used for the warp step. Figure \ref{fig:CBprog} shows that the samples, particularly the iso strain, are differentiated more clearly by NMI than by NCC, especially after the affine registration. This is observable from the deep bend during the affine step for this line, whereas the other two lines aggregate tightly at around 1.267. After that, the values spread out only slightly for these two lines, while the iso1 values increase drastically after the warp step. By contrast, NCC values started with noticeably large spread after the pre-alignment. The values do not aggregate as closely as those of NMI, but the iso1 line did not diverge much from the others. Different trends are also exhibited by the two metrics: NCC improves largely after the affine step and only slightly after the warp, whereas NMI increases more gradually, with a slightly larger jump observed after the warp. Because NMI and NCC measure different aspects of similarity, NCC was chosen for further analysis because it is more sensitive to noise and takes intensity variations into account, which is consistent with the aim of analyzing the refined adjustments applied to the samples.
 
 \CBfinalNCC
 
@@ -301,7 +313,7 @@ It can be seen in the plot that both Canton S. and w1118 are relatively similar 
   }
 \end{table}
 
-\subsubsubsection{Optic Lobes}
+\subsubsection{Optic Lobes}
 
 \begin{OLprogNCC}
 \end{OLprogNCC}
@@ -313,18 +325,37 @@ Similar to the CB, the NCC values for the OL increase drastically from the initi
 
 Taking a closer look at the final registration values in Table \ref{fig:OLfinalNCC}, the OLL generally yields more stable registration. The metrics for the OLR not only tend to be more variable, but are also often lower than those for the OLL. The average differences between the two are a little harder to see for ANTs, although they seem more obvious in CMTK. The difference in variability is apparent for both frameworks, as represented by the standard deviation in Table \ref{tab:OLfinalNCC}.
 
-\begin{table}[h!]
+% \begin{table}[H]
+%   \centering
+%   \small
+%   \caption{Mean $\pm$ SD for OLL and OLR using ANTs and CMTK.}
+%   \label{tab:OLfinalNCC}
+%   \makebox[\textwidth][c]{%
+%     \begin{tabular}{lcc}
+%       \toprule
+%           & \textbf{ANTs}     & \textbf{CMTK}     \\
+%       \midrule
+%       OLL & 0.9306 \pm 0.0092 & 0.8914 \pm 0.0111 \\
+%       OLR & 0.9277 \pm 0.0096 & 0.8829 \pm 0.0123 \\
+%       \bottomrule
+%     \end{tabular}
+%   }
+% \end{table}
+
+\begin{table}[H]
   \centering
-  \caption{Mean ± SD for OLL and OLR using ANTs and CMTK.}
-  \begin{tabular}{lcc}
-    \hline
-        & ANTs                & CMTK                \\
-    \hline
-    OLL & $0.9306 \pm 0.0092$ & $0.8914 \pm 0.0111$ \\
-    OLR & $0.9277 \pm 0.0096$ & $0.8829 \pm 0.0123$ \\
-    \hline
-  \end{tabular}
+  \caption{Mean $\pm$ SD for OLL and OLR using ANTs and CMTK.}
   \label{tab:OLfinalNCC}
+  \makebox[\textwidth][c]{%
+    \begin{tabular}{lcc}
+      \toprule
+          & \textbf{ANTs}         & \textbf{CMTK}         \\
+      \midrule
+      OLL & \(0.9306 \pm 0.0092\) & \(0.8914 \pm 0.0111\) \\
+      OLR & \(0.9277 \pm 0.0096\) & \(0.8829 \pm 0.0123\) \\
+      \bottomrule
+    \end{tabular}
+  }
 \end{table}
 
 Due to the small sample size of the inbred lines, it is difficult to compare the performance across different genotypes and sexes. The range for CMTK is also lower for both optic lobes, showing slightly inferior registration performance as seen in the progression. The registration quality also seem to vary more in the CMTK's OLR.
@@ -342,7 +373,7 @@ Following the CB, the largest magnitude of the warp deformation for both OLL and
 Merely from the axis ranges, it is clear that CMTK produced significantly larger deformations than ANTs, going up to over 100 pixels for some images and above 20 pixels for all samples. The maximum values for CMTK are also more variable, with some samples requiring extreme deformations. For ANTs, the values range from 5 to 16 pixels, and seem more variable and larger for the OLL. This is interesting considering Figure \ref{fig:OLfinalNCC} shows that the registration metric for OLR is only slightly lower, if not comparable, which may imply that the OLR, especially for the inbred lines, is generally already well aligned after the affine step.
 %  The average NCC values for OLR with  ANTs are 0.933514 for iso1 and 0.926324 for w1118, whereas the average largest magnitudes are 10.222 for iso1 and 10.836 for w1118.
 
-The maximum deformation magnitude with CMTK shows the opposite trend, where the Canton S. line seems to require less deformation and with less variance than the inbred lines. Figure \ref{fig:magwarpOLR} also displays the opposite trend pertaining to the left and right optic lobes, with the w1118's OLR requiring more deformation than its left counterpart, while the difference is dubious for iso1. A more detailed statistics for each line can be shown in the table below.
+The maximum deformation magnitude with CMTK shows the opposite trend, where the Canton S. line seems to require less deformation and with less variance than the inbred lines. Figure \ref{fig:magWarpOLR} also displays the opposite trend pertaining to the left and right optic lobes, with the w1118's OLR requiring more deformation than its left counterpart, while the difference is dubious for iso1. A more detailed statistics for each line can be shown in the table below.
 
 \begin{table}[H]
   \centering
@@ -350,30 +381,30 @@ The maximum deformation magnitude with CMTK shows the opposite trend, where the 
   \caption{Summary of Largest Displacement Magnitude (mean ± SD)}
   \label{tab:maxwarpPopulation}
   \makebox[\textwidth][c]{%
-    \begin{tabular}{@{}p{3.5cm}p{3.5cm}p{3.5cm}p{3.5cm}p{3.5cm}@{}}
+    \begin{tabular}{@{}p{3cm}p{3cm}p{3cm}p{3cm}p{3cm}@{}}
       \toprule
-      \textbf{Line (Population)} & \textbf{OLL-ANTs}    & \textbf{OLR-ANTs}    & \textbf{OLL-CMTK}     & \textbf{OLR-CMTK}     \\
+      \textbf{Line} & \textbf{OLL-ANTs}    & \textbf{OLR-ANTs}    & \textbf{OLL-CMTK}     & \textbf{OLR-CMTK}     \\
       \midrule
-      CS (n=7)                   & \(11.558 \pm 2.577\) & \(11.484 \pm 2.588\) & \(56.782 \pm 12.142\) & \(54.477 \pm 9.187\)  \\
-      iso1 (n=3)                 & \(13.798 \pm 1.224\) & \(10.222 \pm 1.605\) & \(75.595 \pm 35.494\) & \(96.569 \pm 27.195\) \\
-      w1118 (n=4)                & \(12.274 \pm 2.845\) & \(10.836 \pm 0.922\) & \(71.157 \pm 12.504\) & \(75.070 \pm 23.055\) \\
+      CS (n=7)      & \(11.558 \pm 2.577\) & \(11.484 \pm 2.588\) & \(56.782 \pm 12.142\) & \(54.477 \pm 9.187\)  \\
+      iso1 (n=3)    & \(13.798 \pm 1.224\) & \(10.222 \pm 1.605\) & \(75.595 \pm 35.494\) & \(96.569 \pm 27.195\) \\
+      w1118 (n=4)   & \(12.274 \pm 2.845\) & \(10.836 \pm 0.922\) & \(71.157 \pm 12.504\) & \(75.070 \pm 23.055\) \\
       \bottomrule
     \end{tabular}
   }
 \end{table}
 
-\subsubsection{Asymmetry Analysis}
+\subsection{Volumetric Asymmetry Analysis}
 
-The asymmetry analysis was performed on the resulting segmentations of the volumes and the results are presented here for completeness. However, due to the small sample size, it is difficult to draw any meaningful conclusions from the data. The results are shown below for both the CB and OL.
+The volumetric asymmetry analysis was performed on the resulting segmentation images and the results are presented here for completeness. The results are shown below for both the CB and OL.
 
 % CB part
 
 \begin{CBheatmap}
 \end{CBheatmap}
 
-In Figure \ref{fig:CBheatmap}, the effects of normalization on the asymmetry index (AI) values for the central brain segmentation by ANTs are shown. Due to the many brain regions that the CB is divided into, the heatmap is used to better visualize differences between regions. The actual values may go up to \SI{50,000}{\cubic\micro\metre}. The difference is striking: most regions show only slight asymmetry for the two lines other than iso1. Only the male Canton S. sample seems to exhibit significant asymmetry in the anterior ventrolateral protocerebrum (aVLP). The iso1 line, especially the female sample, exhibits striking differences in many regions, particularly in the posterior ventrolateral, superior lateral, and superior medial protocerebrum (pVLP, SLP, SMP). Specific to the only female sample in the iso1 line, a significant asymmetry is also observed in the calyx (CA). % Assumption: 'caldorsal' appeared to be a typo; changed to 'dorsal' — please confirm
+In Figure \ref{fig:CBheatmap}, the effects of normalization on the asymmetry index (AI) values for the central brain segmentation by ANTs are shown. Due to the many brain regions that the CB is divided into, the heatmap is used to better visualize differences between regions. The actual values may go up to \SI{50,000}{\cubic\micro\metre}. The difference is striking: most regions show only slight asymmetry for the two lines other than iso1. Only the male Canton S. sample seems to exhibit significant asymmetry in the anterior ventrolateral protocerebrum (aVLP). The iso1 line, especially the female sample, exhibits striking differences in many regions, particularly in the posterior ventrolateral, superior lateral, and superior medial protocerebrum (pVLP, SLP, SMP). Specific to the only female sample in the iso1 line, a significant asymmetry is also observed in the calyx (CA).
 
-Yet since this does not take into account region size, the AI values are computed and shown in Figure \ref{fig:CBAI}. This shows a more uniform distribution of asymmetry across regions and samples. The gradient is slightly darker for the iso line, especially for the female sample, but values for the male samples are milder. However, this index indicates larger asymmetry for iso1\_F01's CAC than the raw values do, and the regions previously identified as highly asymmetric are now more moderate. A region that did not display high asymmetry in the raw difference but presents relatively high AI for iso1\_F01 is the antler. The index also shows that the CS males retain some asymmetry in the round body (RB), and the w1118 as well as the iso1 males retain asymmetry in the cantle. % Assumption: 'Cantle' capitalization/spelling uncertain; changed to 'cantle' — please confirm
+Yet since this does not take into account region size, the AI values are computed and shown by the bottom image in Figure \ref{fig:CBheatmap}. This shows a more uniform distribution of asymmetry across regions and samples. The gradient is slightly darker for the iso line, especially for the female sample, but values for the male samples are milder. However, this index indicates larger asymmetry for iso1\_F01's CAC than the raw values do, and the regions previously identified as highly asymmetric are now more moderate. A region that did not display high asymmetry in the raw difference but presents relatively high AI for iso1\_F01 is the antler. The index also shows that the CS males retain some asymmetry in the round body (RB), and the w1118 as well as the iso1 males retain asymmetry in the cantle. % Assumption: 'Cantle' capitalization/spelling uncertain; changed to 'cantle' — please confirm
 Otherwise, most regions have low AI, with very few exceeding 0.2.
 
 % OL part
@@ -381,15 +412,15 @@ Otherwise, most regions have low AI, with very few exceeding 0.2.
 Due to the large structure of the optic lobe parts, the resulting volumetric difference may seem large, but put into proportion with their total volume, the resulting asymmetry index (AI) is actually quite small; this is thus deemed a more relevant measure of asymmetry for the OL.
 
 \antsAI
-\cmtkAI
 
-In Figure \ref{fig:antsAI}, the AI values for the optic lobes segmentation by ANTs are shown. It can be seen here that the lobula plate (LOP) and the accessory medulla (AME) tend to have the highest AI, with the lobula (LO) in between. Interestingly, despite retaining the lamina, the AI of the medulla is consistently and considerably lower than any of the other structure, ranging from 0 to 0.1, whereas LO ranges from 0 to under 0.16, and AME and LOP ranges from 0 to slightly above 0.4. It should be noted that the range for LOP only reaches over 0.4 because of a single outlier, and the rest of the values are capped at 0.15, which is comparable to LO. AI values for the medulla seem to be higher for the inbred lines, with the range for iso1 having no overlap with CS, and the w1118 stretching from relatively low to above decently above that of the CS.
+In Figure \ref{fig:antsAI}, the AI values for the optic lobes segmentation by ANTs are shown. It can be seen here that the lobula plate (LOP) and the accessory medulla (AME) tend to have the highest AI, with the lobula (LO) in between. Interestingly, although only the right optic lobe retains the lamina, the AI of the medulla is consistently and considerably lower than any of the other structures, ranging from 0 to 0.1, whereas LO ranges from 0 to under 0.16, and AME and LOP ranges from 0 to slightly above 0.4. It should be noted that the range for LOP only reaches over 0.4 because of a single outlier, and the rest of the values are capped at 0.15, which is comparable to LO. AI values for the medulla seem to be higher for the inbred lines, with the range for iso1 having no overlap with CS, and the w1118 stretching from relatively low to above decently above that of the CS.
+
+\cmtkAI
 
 The segmentation result from CMTK seem to display significantly milder asymmetry for all the brain parts, with none exceeding 0.15 as shown in both Figure \ref{fig:cmtkAI}. Again, the medulla seems to have the lowest AI, ranging from 0 to 0.1, with the highest value of LO being slightly above 0.12, and slightly above 0.14 for both AME and LOP. The highest AI value for the medulla here is achieved by the w1118 line, followed by iso1, and then CS. The distribution for AME does not seem to display a distinct pattern, possibly due to the sample size and the small range of values. Similar to ANTs, the index for LOP is only higher for the samples in w1118; the CS and iso1 seem to have comparable distributions, staying below 0.04 mark. The range for the LO is the largest for w1118, narrowest for iso1, and somewhere in between for CS. For line w1118, the AI generated by both frameworks seem to be generally higher in males than to females in all the regions except the medulla. Other than that, no distinct patterns attributed to sex can be observed from the small sample size.
 
-% TODO: add lamina 3D exclusion images
 
 % TODO : discuss the CB heatmap, iso seem to be right
 % your specific biological/structural application
-% \subsubsection{Runtime and Automation Performance}
+% \subsection{Runtime and Automation Performance}
 % how long pipeline takes, level of automation
