@@ -1,0 +1,93 @@
+\newcommand{\CBprog}{
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=\textwidth]{images/graphs/CB_dumbell.png}
+        \caption{The NCC and NMI metric values throughout the progression of the registration for the CB. The lines shown are for the average per line per sex, with the error bar representing the standard deviation of the entire genetic population.}
+        \label{fig:CBprog}
+    \end{figure}
+    \FloatBarrier
+}
+
+\newcommand{\CBfinalNCC}{
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=\textwidth]{images/graphs/CB_violin.png}
+        \caption{The distribution of NCC values after the final CB registration.}
+        \label{fig:CBfinalNCC}
+    \end{figure}
+    \FloatBarrier
+}
+
+\newenvironment{OLprogNCC}{%
+    \begin{figure}[H]
+        % --- Top: OLL ---
+        \begin{subfigure}{0.9\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{images/graphs/OLL_NCC.png}
+        \end{subfigure}
+        \vspace{0.5em}
+        % --- Bottom: OLR ---
+        \begin{subfigure}{0.9\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{images/graphs/OLR_NCC.png}
+        \end{subfigure}
+        }{%
+        \caption{The NCC values progression for both optic lobes (top: OLL, bottom: OLR) for the both registration frameworks (left: ANTs, right: CMTK). The lines shown are for the average per line per sex, with the error bar representing the standard deviation of the genetic population.}
+        \label{fig:OLprogNCC}
+    \end{figure}%
+}
+
+\newenvironment{OLfinalNCC}{%
+    \begin{figure}[H]
+
+        \includegraphics[width=\linewidth]{images/graphs/OLL_violin.png}
+
+        \vspace{0.5em}
+        % --- Bottom: OLR ---
+
+        \includegraphics[width=\linewidth]{images/graphs/OLR_violin.png}
+
+        }{%
+        \caption{The distribution of NCC values for both optic lobes (top: OLL, bottom: OLR) and both frameworks (left: ANTs, right: CMTK) after the final registration.}
+        \label{fig:OLfinalNCC}
+    \end{figure}%
+}
+
+\newcommand{\antsAI}{
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=\linewidth]{images/graphs/antsOL_AI.png}
+        \caption{Asymmetry index for optic lobe regions after ANTs registration, by strain and sex.}
+        \label{fig:antsAI}
+    \end{figure}
+    \FloatBarrier
+}
+\newcommand{\cmtkAI}{
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=\linewidth]{images/graphs/cmtkOL_AI.png}
+        \caption{Asymmetry index for optic lobe regions after CMTK registration, by strain and sex.}
+        \label{fig:cmtkAI}
+    \end{figure}
+    \FloatBarrier
+}
+
+\newenvironment{CBheatmap}{%
+    \begin{figure}[H]
+        \centering
+        % --- Top: OLL ---
+        \begin{subfigure}{0.9\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{images/graphs/CB_asym.png}
+        \end{subfigure}
+        \vspace{0.5em}
+        % --- Bottom: OLR ---
+        \begin{subfigure}{0.9\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{images/graphs/CB_asymAI.png}
+        \end{subfigure}
+        }{%
+        \caption{Heatmaps showing the raw asymmetry values (top) and the asymmetry index (bottom) for the central brain regions by strain and sex.}
+        \label{fig:CBheatmap}
+    \end{figure}%
+}
